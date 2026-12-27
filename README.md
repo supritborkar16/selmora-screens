@@ -12,11 +12,11 @@ A library of bars, widgets, colours and whole setups for [Selmora OS](https://gi
 
 <a href="https://supritborkar16.github.io/selmora-screens/"><img src="docs/home.webp" alt="The library: setups and bars in the middle, your own desktop on the right" width="100%"></a>
 
-[Setups](#seven-setups-to-start-from) · [Parts](#241-parts-all-live) · [What works](#what-works-today) · [Run it](#run-it) · [How it works](#how-it-works)
+[Setups](#15-setups-to-start-from) · [Parts](#285-parts-all-live) · [What works](#what-works-today) · [Run it](#run-it) · [How it works](#how-it-works)
 
 </div>
 
-## Seven setups to start from
+## 15 setups to start from
 
 Each one is a real desktop running in the page, not a picture. Click it and press <kbd>Space</kbd> to search, <kbd>E</kbd> to edit, or <kbd>1</kbd> to <kbd>5</kbd> to switch desktops.
 
@@ -37,16 +37,41 @@ Each one is a real desktop running in the page, not a picture. Click it and pres
 </tr>
 </table>
 
-The seventh is **Night island**, the one running above.
+**Night island** is the one running above.
 
-## 241 parts, all live
+### Material setups
+
+Eight setups made of soft cards that take their colour from the wallpaper.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/arch.webp" alt="Arch setup"><br><b>Arch</b>: cards down both sides and an arched picture</td>
+<td width="50%"><img src="docs/clockwork.webp" alt="Clockwork setup"><br><b>Clockwork</b>: one big cookie clock and a lot of quiet</td>
+</tr>
+<tr>
+<td><img src="docs/window.webp" alt="Picture window setup"><br><b>Picture window</b>: your wallpaper cut into a flower</td>
+<td><img src="docs/duskdesk.webp" alt="Dusk desk setup"><br><b>Dusk desk</b>: one block of cards beside a bar on the left</td>
+</tr>
+<tr>
+<td><img src="docs/ember.webp" alt="Ember setup"><br><b>Ember</b>: red cards, rising embers and a dock below</td>
+<td><img src="docs/graphite.webp" alt="Graphite setup"><br><b>Graphite</b>: grey cards around the edges</td>
+</tr>
+<tr>
+<td><img src="docs/lowrow.webp" alt="Low row setup"><br><b>Low row</b>: everything in one row at the bottom</td>
+<td><img src="docs/nightshift.webp" alt="Night shift setup"><br><b>Night shift</b>: cards in the corners and four small clocks</td>
+</tr>
+</table>
+
+Their look comes from [unix.s's Material 3 video](https://www.youtube.com/watch?v=fcK0vem1RtI) and [end4-pC](https://github.com/pctrade/end4-pC) by pctrade. The code here was written from scratch.
+
+## 285 parts, all live
 
 Press **Use** on any part and your desktop on the right changes at once. The page takes its colours from your desktop too, and so does the logo.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/bars.webp" alt="The bar maker"><br><b>50 bars</b>, or make your own by dragging blocks</td>
-<td width="50%"><img src="docs/widgets.webp" alt="Widgets"><br><b>64 widgets</b> that work: clocks, music, system, notes</td>
+<td width="50%"><img src="docs/bars.webp" alt="The bar maker"><br><b>54 bars</b>, or make your own by dragging blocks</td>
+<td width="50%"><img src="docs/widgets.webp" alt="Widgets"><br><b>88 widgets</b> that work: clocks, music, system, notes</td>
 </tr>
 <tr>
 <td><img src="docs/colours.webp" alt="Colours"><br><b>24 colour sets</b>, from one colour or from your wallpaper</td>
@@ -64,7 +89,7 @@ There are also wallpapers, windows, falling effects, type, shapes, motion, and s
 | Building your own desktop, with Arrange and Undo | ✅ Works. It is remembered in your browser |
 | Copying a setup code, or downloading it as a file | ✅ Works |
 | Checking a setup code before it is used | ✅ Works. Broken, oversized or unsafe codes are refused or repaired |
-| Pasting a code into Selmora OS | Not built yet. Next to be built |
+| Pasting a code into Selmora, trying it, then keeping it or going back | ✅ Works in the desktop in this repository. Not added to Selmora OS yet |
 | Upvotes and sharing your own setup | Not built yet |
 | Phones | You can browse and copy. Using a desktop needs a computer |
 
@@ -127,7 +152,7 @@ flowchart LR
 | `pages/` | The site. `catalog.js` lists the parts, `data.js` keeps setups and saves |
 | `desktop/` | The Selmora desktop the site runs, with the new parts in `engine/more.js` |
 | `setups/` | `built-in.json` describes the built-in setups. `material.mjs` holds eight setups after [unix.s's Material 3 video](https://www.youtube.com/watch?v=fcK0vem1RtI) and [end4-pC](https://github.com/pctrade/end4-pC). Only the look is shared, not the code |
-| `free/` | 17 free wallpapers and `draw.py`, the script that draws them |
+| `free/` | 25 free wallpapers and `draw.py`, the script that draws them |
 | `logo/` | The logo, for dark and light backgrounds, and the mark alone |
 | `test/` | The tests |
 | `old/` | The first sample |

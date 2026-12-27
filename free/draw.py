@@ -217,9 +217,78 @@ def rings(r):
     a = mix(sky((0, '#16060c'), (1, '#2c0812')), '#d6263a', v ** 3 * np.clip(1.5 - d * 1.1, 0, 1)); return mix(a, '#ffb0a0', v ** 26 * np.clip(1.3 - d * 1.1, 0, 1))
 
 
+def waves(r):
+    a = sky((0, '#1c9be6'), (1, '#0f7fd0')); a = disc(a, .68, .34, .15, '#a8f0d8', 2)
+    for i, c in enumerate(('#1787d6', '#2a63ae', '#2c4a88', '#2a3264', '#211f42')): a = ridge(a, .42 + i * .125 + (.13 - .012 * i) * line(r, 2 + i * .6, 2), c)
+    return a
+
+
+def dunes(r):
+    a = sky((0, '#1c1a19'), (.6, '#5a5551'), (1, '#6b645e')); a = glow(a, .75, .4, .5, '#8a8078', .3)
+    for i, (hi, lo) in enumerate((('#7d756e', '#3b3734'), ('#b0a59b', '#24211f'), ('#8c8279', '#121010'), ('#4a443f', '#070606'))): a = ridge(a, .48 + i * .13 + .12 * line(r, 2, 3, .3), hi, lo, .13 + i * .03)
+    return a
+
+
+def cableroom(r):
+    a = sky((0, '#0b0e1c'), (.5, '#1c2444'), (1, '#090b16')); a = glow(a, .5, .5, .45, '#4a64b0', .38)
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    for x in range(0, W, 160):
+        for y in range(330, 860, 132):
+            if abs(x + 70 - W / 2) < 260: continue
+            v = r.uniform(.6, 1.2); d.rounded_rectangle([x + 6, y, x + 150, y + 122], 6, fill=tuple(int(q * v) for q in (26, 33, 60)), outline=(12, 15, 30), width=3)
+            for q in range(int(r.integers(2, 7))): c = [(255, 96, 72), (120, 190, 255), (255, 200, 120), (90, 230, 200)][r.integers(4)]; lx = x + 20 + q * 18; d.ellipse([lx, y + 16, lx + 6, y + 22], fill=c)
+            for q in range(4): d.line([x + 20, y + 50 + q * 15, x + 134, y + 50 + q * 15], fill=(14, 18, 36), width=4)
+    d.polygon([(0, H), (W, H), (W * .68, 860), (W * .32, 860)], fill=(14, 18, 34))
+    for depth in range(3):
+        for _ in range(16):
+            x1, x2, sag = r.uniform(-200, W + 200), r.uniform(-200, W + 200), r.uniform(120, 480 + depth * 130); t = np.linspace(0, 1, 70)
+            d.line(list(zip(x1 + (x2 - x1) * t, -20 + sag * 4 * t * (1 - t))), fill=[(30, 38, 70), (17, 21, 42), (6, 7, 15)][depth], width=int(r.uniform(4, 9 + depth * 7)), joint='curve')
+    return np.asarray(im, np.float32) / 255
+
+
+def beam(r):
+    a = sky((0, '#0a0207'), (1, '#1b040c')); n = fbm(r, 3, 3, 5)
+    for x, w, k in ((.3, .035, .5), (.46, .11, 1.), (.7, .05, .7)): d = np.abs((X / W - x) - (Y / H - .5) * .55); a = a + rgb('#ff3048') * (k * np.exp(-(d / w) ** 4) * (.35 + .65 * n) * (1.1 - .5 * Y / H))[..., None]
+    for i, c in enumerate(('#4a0a18', '#26060e', '#0c0206')): a = ridge(a, pines(r, .7 + i * .1 + .03 * line(r, 3), 70 - i * 12, .06 + i * .03, .13 + i * .07), c)
+    return a
+
+
+def eclipse(r):
+    a = sky((0, '#070708'), (1, '#161617')); n = fbm(r, 3, 4, 6, .6); d = np.hypot(X - .62 * W, Y - .42 * H) / H
+    a = a + (np.exp(-np.clip(d - .2, 0, 9) * 7) * .75 * (.45 + n * .8))[..., None]; a = disc(a, .62, .42, .2, '#050505', 2); a = clouds(a, r, '#3a3a3c', .35, 1.1, .6, .5)
+    for b, c in ((.84, '#101011'), (.93, '#050505')): a = ridge(a, b + .06 * line(r, 6, 7, .55), c)
+    return a
+
+
+def tealdusk(r):
+    a = sky((0, '#123c4c'), (.4, '#2c6f7c'), (.6, '#c99a78'), (1, '#c99a78')); a = clouds(a, r, '#1a4a5a', .02, .55, .75, .48); a = clouds(a, r, '#e8b890', .38, .62, .5, .55)
+    a = city(a, r, .64, .05, .15, '#1d4a56'); a = city(a, r, .645, .03, .12, '#0f2f3a', ['#d8f0a0', '#ffdc90', '#a8f0d8'], (30, 90), .2); return water(a, .645, '#0d2c36', r, .5, 10)
+
+
+def river(r):
+    a = sky((0, '#3b4668'), (.5, '#8d9bbd'), (1, '#b5bdd2')); a = clouds(a, r, '#4d5878', 0, .5, .75, .46)
+    for b, c, f in ((.5, '#6b7898', '#8f9bb8'), (.55, '#46546f', '#5c6b88')): a = ridge(a, pines(r, b + .02 * line(r, 3), 90, .02, .07), c, f, .1)
+    for x in np.linspace(.05, .95, 11): a = glow(a, x, .56, .05, '#ff9a5a', .55); a = disc(a, x, .56, .008, '#ffe0b0', 2)
+    return fall(water(a, .62, '#39456a', r, .35, 22), r, 1100, 80, .22, .38)
+
+
+def baretree(r):
+    a = sky((0, '#9a9a9a'), (1, '#828282')); a = mix(a, '#c4c4c4', np.clip(fbm(r, 3, 3, 5) - .45, 0, 1) * 1.2); a = disc(a, .56, .36, .17, '#c9c4bd', 2)
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    def grow(x, y, ang, size, wide):
+        if size < 9: return
+        x2, y2 = x + np.cos(ang) * size, y - np.sin(ang) * size; d.line([x, y, x2, y2], fill=(24, 23, 24), width=max(1, int(wide)))
+        if wide > 4: d.ellipse([x2 - wide / 2, y2 - wide / 2, x2 + wide / 2, y2 + wide / 2], fill=(24, 23, 24))
+        for turn in (r.uniform(.2, .55), -r.uniform(.15, .5)): grow(x2, y2, ang + turn, size * r.uniform(.72, .86), wide * .68)
+    grow(W * .5, H * .93, 1.6, 170, 34); a = np.asarray(im, np.float32) / 255
+    return ridge(a, .9 + .03 * line(r, 2, 6), '#1b1a1b')
+
+
 SCENES = {'w16': ('Pink field', pink), 'w24': ('Rainy harbour', harbour), 'w2': ('Night pines', pinewood), 'w5': ('Red sun', redsun), 'w1': ('Ink hills', ink), 'w13': ('Misty mountains', mist),
           'w17': ('Snow lake', snow), 'w0': ('Moonlit forest', deepwood), 'w3': ('Blue sky', bluesky), 'w6': ('Giant sunset', bigsun), 'w9': ('Sea of clouds', cloudsea), 'w14': ('Valley mist', valley), 'w19': ('City lights', lights), 'w23': ('Liquid', liquid),
-          'w7': ('Foggy forest', foggy), 'w20': ('Sunset field', meadow), 'cyborg': ('Red rings', rings)}
+          'w7': ('Foggy forest', foggy), 'w20': ('Sunset field', meadow), 'cyborg': ('Red rings', rings),
+          'bluegaze': ('Blue waves', waves), 'shadow': ('Grey dunes', dunes), 'cables': ('Quiet machine room', cableroom), 'redlight': ('Red beams', beam), 'chains': ('Eclipse', eclipse),
+          'dusk': ('Teal dusk', tealdusk), 'downpour': ('Lamps in the rain', river), 'katana': ('Bare tree', baretree)}
 
 
 def draw(k):

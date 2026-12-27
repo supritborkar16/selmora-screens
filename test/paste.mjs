@@ -2,7 +2,7 @@
 // It serves desktop/ by itself, and plays the setups site too: there, every picture but w98 exists.
 import http from'node:http';import fs from'node:fs';import path from'node:path';import{fileURLToPath}from'node:url';import{chrome}from'./chrome.mjs';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'../desktop'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg'};
-const srv=http.createServer((q,r)=>{let p=new URL(q.url,'http://x').pathname;if(/^\/walls\/w\d+\.jpg$/.test(p)&&p!=='/walls/w98.jpg')p='/walls/01.jpg';const f=path.join(root,path.normalize(p));if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(p==='/favicon.ico'?204:404);return r.end()}r.writeHead(200,{'Content-Type':T[path.extname(f)]||'text/plain','Access-Control-Allow-Origin':'*'});fs.createReadStream(f).pipe(r)});
+const srv=http.createServer((q,r)=>{let p=new URL(q.url,'http://x').pathname;if(/^\/walls\/w\d+\.jpg$/.test(p)&&p!=='/walls/w98.jpg')p=fs.existsSync(path.join(root,'walls/01.jpg'))?'/walls/01.jpg':'/walls/w1.jpg';const f=path.join(root,path.normalize(p));if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(p==='/favicon.ico'?204:404);return r.end()}r.writeHead(200,{'Content-Type':T[path.extname(f)]||'text/plain','Access-Control-Allow-Origin':'*'});fs.createReadStream(f).pipe(r)});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const port=srv.address().port;process.env.SITE='http://127.0.0.1:'+port;
 await chrome(async({js,click,key,until,open,pic,cmd,sleep,ok,logs})=>{
   const start=async()=>{await open('/desktop.html');return until(`typeof S==='object'&&pal&&!document.body.classList.contains('locked')`)};
@@ -23,6 +23,8 @@ await chrome(async({js,click,key,until,open,pic,cmd,sleep,ok,logs})=>{
   await click('#trial [data-k=back]');await sleep(400);ok('Put mine back brings everything back',await look()===mine0&&!await shown());ok('and closes its windows',await js(`desks[0].w.filter(w=>w.auto).length`)===0);
   // After a restart.
   await js(`openSet('layouts')`);await paste(await code('mist'));await tryIt();await js(`set({radius:3})`);await start();ok('after a restart it still asks',await shown()&&await js('S.radius')===3);await pic('restart');
+  // The lock screen fades out over the button at first.
+  await until(`(()=>{const b=document.querySelector('#trial [data-k=back]'),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b})()`);
   await click('#trial [data-k=back]');await sleep(400);ok('and still brings yours back',await look()===mine0);await start();ok('for good',await look()===mine0&&!await shown());
   // Two setups in a row, with shortcuts on.
   await layouts();await paste(await code('zen'));await tryIt();await paste(await code('angular',`{keys:{...BASE.keys,lock:'z'}}`));await click('.seen+.opt .sw');await tryIt();
