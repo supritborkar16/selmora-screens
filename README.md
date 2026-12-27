@@ -12,11 +12,11 @@ A library of bars, widgets, colours and whole setups for [Selmora OS](https://gi
 
 <a href="https://supritborkar16.github.io/selmora-screens/"><img src="docs/home.webp" alt="The library: setups and bars in the middle, your own desktop on the right" width="100%"></a>
 
-[Setups](#15-setups-to-start-from) · [Parts](#285-parts-all-live) · [What works](#what-works-today) · [Run it](#run-it) · [How it works](#how-it-works)
+[Setups](#23-setups-to-start-from) · [Parts](#401-parts-all-live) · [What works](#what-works-today) · [Run it](#run-it) · [How it works](#how-it-works)
 
 </div>
 
-## 15 setups to start from
+## 23 setups to start from
 
 Each one is a real desktop running in the page, not a picture. Click it and press <kbd>Space</kbd> to search, <kbd>E</kbd> to edit, or <kbd>1</kbd> to <kbd>5</kbd> to switch desktops.
 
@@ -64,22 +64,47 @@ Eight setups made of soft cards that take their colour from the wallpaper.
 
 Their look comes from [unix.s's Material 3 video](https://www.youtube.com/watch?v=fcK0vem1RtI) and [end4-pC](https://github.com/pctrade/end4-pC) by pctrade. The code here was written from scratch.
 
-## 285 parts, all live
+### Setups after other desktops
+
+Eight more, each with its own kind of taskbar. **Surprise me** mixes the parts of all of them into a new desktop.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/nightroad.webp" alt="Night road setup"><br><b>Night road</b>: a tiled taskbar with a maze for your desktops</td>
+<td width="50%"><img src="docs/halfbar.webp" alt="Half bar setup"><br><b>Half bar</b>: a short bar flowing out of the top edge, and a dock below</td>
+</tr>
+<tr>
+<td><img src="docs/picframe.webp" alt="Picture frame setup"><br><b>Picture frame</b>: a frame round the whole screen</td>
+<td><img src="docs/control.webp" alt="Control room setup"><br><b>Control room</b>: a globe, a working terminal and a keyboard that lights up</td>
+</tr>
+<tr>
+<td><img src="docs/embers.webp" alt="Orange grid setup"><br><b>Orange grid</b>: the control room in burning orange</td>
+<td><img src="docs/impulse.webp" alt="Impulse setup"><br><b>Impulse</b>: a bar that hugs the screen, with switches always open</td>
+</tr>
+<tr>
+<td><img src="docs/leafrail.webp" alt="Leaf rail setup"><br><b>Leaf rail</b>: everything on one side, with a cookie clock</td>
+<td><img src="docs/waffle.webp" alt="Waffle setup"><br><b>Waffle</b>: a familiar taskbar with a centred dock</td>
+</tr>
+</table>
+
+Night road, Half bar and Picture frame are after [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro. Control room and Orange grid are after [eDEX-UI](https://github.com/GitSquared/edex-ui) by GitSquared. Impulse, Leaf rail and Waffle are after [dots-hyprland](https://github.com/end-4/dots-hyprland) by end-4. Only the look is shared. The code here was written from scratch.
+
+## 401 parts, all live
 
 Press **Use** on any part and your desktop on the right changes at once. The page takes its colours from your desktop too, and so does the logo.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/bars.webp" alt="The bar maker"><br><b>54 bars</b>, or make your own by dragging blocks</td>
-<td width="50%"><img src="docs/widgets.webp" alt="Widgets"><br><b>88 widgets</b> that work: clocks, music, system, notes</td>
+<td width="50%"><img src="docs/bars.webp" alt="The bar maker"><br><b>94 bars and blocks</b>, or make your own by dragging. Docks can be bigger, and their icons grow without touching</td>
+<td width="50%"><img src="docs/widgets.webp" alt="Widgets"><br><b>109 widgets</b> that work: clocks, music, system, notes</td>
 </tr>
 <tr>
-<td><img src="docs/colours.webp" alt="Colours"><br><b>24 colour sets</b>, from one colour or from your wallpaper</td>
-<td><img src="docs/locks.webp" alt="Lock screens"><br><b>9 lock screens</b></td>
+<td><img src="docs/colours.webp" alt="Colours"><br><b>30 colour sets</b>, from one colour or from your wallpaper</td>
+<td><img src="docs/locks.webp" alt="Lock screens"><br><b>11 lock screens</b></td>
 </tr>
 </table>
 
-There are also wallpapers, windows, falling effects, type, shapes, motion, and search and panel styles.
+There are also dock icons, desktop switchers, wallpapers, windows, falling effects, type, shapes, motion, and search and panel styles.
 
 ## What works today
 
@@ -95,11 +120,10 @@ There are also wallpapers, windows, falling effects, type, shapes, motion, and s
 
 ## Run it
 
-You need [Node.js](https://nodejs.org). There is nothing to install.
+You need [Node.js](https://nodejs.org), and the wallpapers in `desktop/`. There is nothing to install.
 
 | To do this | Run in this folder |
 | --- | --- |
-| Add the free wallpapers, once | `node free-walls.mjs` |
 | Build the site into `out/` | `node build.mjs` |
 | Open it at http://localhost:4175 | `node serve.mjs` |
 | Take the setup pictures, then build again | `node shots.mjs` |
@@ -116,18 +140,19 @@ You need [Node.js](https://nodejs.org). There is nothing to install.
 | Setup codes and the safety check | `node --test test/setup.mjs` |
 | The setup page, in real Chrome | `node test/page.mjs` |
 | The library, in real Chrome | `node test/library.mjs` |
+| Docks, bars and Surprise me, in real Chrome | `node test/dock.mjs` |
 | Pasting, trying and keeping setups, in real Chrome | `node test/paste.mjs`. It needs no `serve.mjs` |
 
 </details>
 
 <details>
-<summary><b>Use your own wallpapers</b></summary>
+<summary><b>Wallpapers</b></summary>
 
 <br>
 
-Put pictures in `desktop/walls/` and list them in `desktop/engine/walls.js`, in the same form as `free/walls.js`. Git ignores both, so your pictures stay on your PC.
+The pictures are in `desktop/walls/`, and `desktop/engine/walls.js` lists them. Git ignores both, so a fresh copy does not have them.
 
-Only publish pictures you have the right to share. A site built with your own wallpapers has them in `out/`.
+Every wallpaper in this project, in its pictures and in this README comes from one hand-picked collection. Please do not add others.
 
 </details>
 
@@ -137,7 +162,7 @@ Only publish pictures you have the right to share. A site built with your own wa
 flowchart LR
     A["desktop/<br/>the Selmora desktop"] --> C["build.mjs"]
     B["pages/<br/>the site"] --> C
-    W["free/<br/>wallpapers"] --> C
+    W["desktop/walls/<br/>wallpapers"] --> C
     C --> D["out/<br/>the finished site"]
     D --> E["Your desktop<br/>in a sandboxed frame"]
     E --> F["Setup code<br/>selmora1.…"]
@@ -150,9 +175,8 @@ flowchart LR
 | Folder | Holds |
 | --- | --- |
 | `pages/` | The site. `catalog.js` lists the parts, `data.js` keeps setups and saves |
-| `desktop/` | The Selmora desktop the site runs, with the new parts in `engine/more.js` |
+| `desktop/` | The Selmora desktop the site runs, with the new parts in `engine/more.js` and `engine/shells.js` |
 | `setups/` | `built-in.json` describes the built-in setups. `material.mjs` holds eight setups after [unix.s's Material 3 video](https://www.youtube.com/watch?v=fcK0vem1RtI) and [end4-pC](https://github.com/pctrade/end4-pC). Only the look is shared, not the code |
-| `free/` | 25 free wallpapers and `draw.py`, the script that draws them |
 | `logo/` | The logo, for dark and light backgrounds, and the mark alone |
 | `test/` | The tests |
 | `old/` | The first sample |
@@ -162,4 +186,4 @@ flowchart LR
 
 ## License
 
-[MIT](LICENSE), including the free wallpapers. The Barlow font in `fonts/` has its own license, the [SIL Open Font License](fonts/OFL.txt).
+[MIT](LICENSE) for the code. It does not cover the wallpapers. The Barlow font in `fonts/` has its own license, the [SIL Open Font License](fonts/OFL.txt).

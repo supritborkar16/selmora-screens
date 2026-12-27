@@ -5,5 +5,13 @@
  "angular":{"about":"Slanted bars, sharp corners and strong colour.","tags":["colourful"]},
  "paper":{"about":"Ink on white. The clock tells the time in words.","tags":["minimal"]},
  "mist":{"about":"Round shapes, a flower clock and springy motion.","tags":["colourful"]},
- "zen":{"about":"Snow, one thin clock and nothing else.","tags":["minimal"]}
+ "zen":{"about":"Snow, one thin clock and nothing else.","tags":["minimal"]},
+ "nightroad":{"about":"A tiled taskbar with a maze for your desktops, and a player with a ring of sound.","tags":["colourful"]},
+ "halfbar":{"about":"A short bar flowing out of the top edge, a dock below, and tall digits.","tags":["colourful"]},
+ "picframe":{"about":"A frame round the whole screen, with apps on the side.","tags":["minimal"]},
+ "control":{"about":"A globe, a working terminal, live panels and a keyboard that lights up as you type.","tags":["colourful"]},
+ "embers":{"about":"The control room in burning orange.","tags":["colourful"]},
+ "impulse":{"about":"A bar that hugs the screen, with switches and sliders always open.","tags":["colourful"]},
+ "leafrail":{"about":"Everything on one side, with a cookie clock and a keyboard on the screen.","tags":["colourful"]},
+ "waffle":{"about":"A familiar taskbar: search, a centred dock and the time over the date.","tags":["minimal"]}
 }

@@ -1,8 +1,8 @@
-# Other people's art: never publish the wallpapers, nor walls.js, which holds previews of them
+# The wallpapers, and walls.js with previews of them, are not covered by the MIT license, so they stay out of the code
 /desktop/walls/
 /desktop/engine/walls.js
 
-# The built site holds those wallpapers too
+# The built site, which is published on the gh-pages branch and holds the wallpapers
 /out/
 
 /.claude/

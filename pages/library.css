@@ -59,3 +59,11 @@ body{display:grid;grid-template-columns:12.5rem minmax(0,1fr) clamp(20rem,25vw,2
 @media(max-width:700px){.filters{position:static}.seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:auto;max-width:100%}.seg button{flex:none}.few{grid-auto-columns:78%}.few.s-widgets{flex-wrap:nowrap}.few.s-widgets .part{flex:0 0 min(78vw,calc(var(--grow)*1.31rem + 1.2rem))}.s-bars .is-side{grid-column:span 6}.opts fieldset{max-width:100%}}
 .stage .mw{background-clip:padding-box;border-width:4px}
 @media(max-width:700px){.sh1 p{order:3;flex-basis:100%}.sh1 h2{flex:1}}
+/* Docks, switchers and Surprise me */
+/* .top and .left are also names in the page's own header, so what they set there is taken off here. */
+.stage .bar{padding-block:0}.stage .bar.left{height:auto}
+.s-docks{grid-template-columns:repeat(auto-fill,minmax(27rem,1fr))}.s-spaces{grid-template-columns:repeat(auto-fill,minmax(20rem,1fr))}.few.s-docks,.few.s-spaces{grid-auto-columns:minmax(23rem,1fr)}.k-docks .strip{height:9rem}.k-docks .bar.bottom,.k-spaces .bar.bottom{bottom:auto;top:50%;translate:0 -50%}.k-docks .bar.bottom{top:58%}
+html .stage.b-frame::before{position:absolute;z-index:0}
+.mhead:has(.luck){display:grid;grid-template-columns:1fr auto;gap:0 1rem}.mhead .luck{grid-area:1/2/3;align-self:center}.maker .btn:not(.main){background:var(--s3)}.mixb{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}.mix+.filters{margin-top:1rem}.filters .luck{margin-left:auto;min-height:2.6rem}.ybtn .wide{grid-column:1/-1}
+.picks{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;gap:.3rem}.picks i{flex:0 0 15%;height:22%;border-radius:.4rem;background-size:cover;background-position:center}.picks.row{align-items:flex-end;padding-bottom:6%}.picks .on{outline:2px solid var(--p);flex-basis:22%}.picks.slant i{flex-basis:10%;height:46%;transform:skewX(-14deg)}.picks.slant .on{flex-basis:34%;height:58%}
+@media(max-width:700px){.s-docks,.s-spaces{grid-template-columns:minmax(0,1fr)}.few.s-docks,.few.s-spaces{grid-auto-columns:88%}.mhead:has(.luck){grid-template-columns:1fr}.mhead .luck{grid-area:auto;margin-top:.8rem;justify-self:start}}

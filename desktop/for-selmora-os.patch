@@ -1,6 +1,6 @@
 diff -ruN --strip-trailing-cr -x walls.js a/desktop.html b/desktop.html
---- a/desktop.html	2026-12-27 20:18:57.018201000 +0530
-+++ b/desktop.html	2026-12-27 20:18:57.287120300 +0530
+--- a/desktop.html	2026-12-27 20:44:39.517531400 +0530
++++ b/desktop.html	2026-12-27 20:44:39.705281100 +0530
 @@ -17,10 +17,11 @@
  <div id="launch"><div class="box"><div id="lart" class="art"></div><div><input id="q" class="field" autocomplete="off" spellcheck="false" placeholder="Search apps, settings, wallpapers" aria-label="Search"><div id="hits"></div></div></div></div>
  <div id="edit" class="box low"><button class="btn" data-k="add">Add</button><button class="btn q" data-k="undo">Undo</button><button class="btn q" data-k="redo">Redo</button><button class="btn q" data-k="shuffle">Surprise me</button><button class="btn q" data-k="settings">Settings</button><button class="btn" data-k="done">Done</button></div>
@@ -11,22 +11,74 @@ diff -ruN --strip-trailing-cr -x walls.js a/desktop.html b/desktop.html
  <div id="warm" style="position:fixed;inset:0;background:#ff7a10;opacity:0;pointer-events:none;z-index:90;transition:opacity .4s"></div>
  <div id="shade" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:91"></div>
 -<script src="engine/walls.js"></script><script src="engine/core.js"></script><script src="engine/parts.js"></script><script src="engine/shell.js"></script>
-+<script src="engine/walls.js"></script><script src="engine/core.js"></script><script src="engine/parts.js"></script><script src="engine/more.js"></script><script src="engine/setup.js"></script><script src="engine/shell.js"></script>
++<script src="engine/walls.js"></script><script src="engine/core.js"></script><script src="engine/parts.js"></script><script src="engine/more.js"></script><script src="engine/shells.js"></script><script src="engine/setup.js"></script><script src="engine/shell.js"></script>
  </body>
  </html>
 diff -ruN --strip-trailing-cr -x walls.js a/engine/core.js b/engine/core.js
---- a/engine/core.js	2026-12-27 20:18:57.004836800 +0530
-+++ b/engine/core.js	2026-12-27 20:18:57.219916600 +0530
-@@ -50,16 +50,32 @@
- const pre=k=>({...clone(BASE),...clone((LAYOUTS[k]||LAYOUTS.blossom).s)});
+--- a/engine/core.js	2026-12-27 20:44:39.509490200 +0530
++++ b/engine/core.js	2026-12-27 20:44:39.691017000 +0530
+@@ -10,7 +10,7 @@
+ const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]||IC.grid}"/></svg>`;
+ 
+ // ---------- Shapes. All have the same number of points, so one can melt into another.
+-const SHAPES={circle:()=>1,cookie:a=>.93+.07*Math.cos(12*a),gear:a=>.91+.09*Math.cos(8*a),flower:a=>.86+.14*Math.cos(6*a),clover:a=>.83+.17*Math.cos(4*a),square:a=>(Math.abs(Math.cos(a))**6+Math.abs(Math.sin(a))**6)**(-1/6),gem:a=>{const s=Math.PI/3;return Math.cos(s/2)/Math.cos(((a%s)+s)%s-s/2)},leaf:a=>Math.sin(2*a)>0?1:(Math.abs(Math.cos(a))**6+Math.abs(Math.sin(a))**6)**(-1/6)};
++const SHAPES={circle:()=>1,burst:a=>.88+.12*Math.cos(15*a),trefoil:a=>.82+.18*Math.cos(3*a+Math.PI/2),diamond:a=>.72/(Math.abs(Math.cos(a))**1.25+Math.abs(Math.sin(a))**1.25)**.8+.28,cookie:a=>.93+.07*Math.cos(12*a),gear:a=>.91+.09*Math.cos(8*a),flower:a=>.86+.14*Math.cos(6*a),clover:a=>.83+.17*Math.cos(4*a),square:a=>(Math.abs(Math.cos(a))**6+Math.abs(Math.sin(a))**6)**(-1/6),gem:a=>{const s=Math.PI/3;return Math.cos(s/2)/Math.cos(((a%s)+s)%s-s/2)},leaf:a=>Math.sin(2*a)>0?1:(Math.abs(Math.cos(a))**6+Math.abs(Math.sin(a))**6)**(-1/6)};
+ const shape=n=>{const f=SHAPES[n]||SHAPES.circle;return'polygon('+Array.from({length:120},(_,i)=>{const a=i/60*Math.PI,r=f(a)*50;return(50+r*Math.cos(a)).toFixed(2)+'% '+(50+r*Math.sin(a)).toFixed(2)+'%'}).join()+')'};
+ 
+ // ---------- Settings
+@@ -21,7 +21,7 @@
+  radius:22,gap:12,border:0,solid:94,glass:0,shadow:true,scale:100,shape:'cookie',icons:'mono',
+  font:'"Segoe UI Variable Text","Segoe UI",system-ui',head:'"Segoe UI Black","Segoe UI"',h12:false,secs:false,
+  speed:100,ease:'smooth',open:'pop',slide:'vertical',
+- barStyle:'pills',barSize:42,barGap:8,hide:false,wsStyle:'dots',bars:{top:E(),bottom:[['launch','ws','title'],['dock'],['music','stats','quick','clock']],left:E(),right:E()},
++ barStyle:'pills',barSize:48,barGap:8,barLen:100,barText:100,hide:false,wsStyle:'dots',dockFx:'wave',dockZoom:45,dockSize:80,dockGap:8,dockMark:'dot',strip:'row',bars:{top:E(),bottom:[['launch','ws','title'],['dock'],['music','stats','quick','clock']],left:E(),right:E()},
+  pins:['claude','term','files','music','backup','walls','settings'],
+  widgets:[],tile:'dwindle',titles:true,fade:97,hover:false,
+  lock:'veil',lockShape:'cookie',idle:0,panel:'right',panelW:['toggles','sliders','music','calendar'],lPos:'center',lPic:true,
+@@ -47,24 +47,78 @@
+  zen:{n:'Zen',s:{wall:'w17',fx:'snow',mode:'light',radius:28,gap:14,solid:70,glass:18,barStyle:'pills',barSize:40,hide:false,ease:'smooth',shape:'circle',lock:'ring',lockShape:'circle',icons:'shape',
+   bars:{top:[[],['island'],[]],bottom:E(),left:E(),right:E()},widgets:[w('clock','thin',2.500,18,18,7,'clear')]}},
+ };
+-const pre=k=>({...clone(BASE),...clone((LAYOUTS[k]||LAYOUTS.blossom).s)});
++// Layouts after three other desktops. Only the look is shared: the code is written from scratch.
++{const mono='"Cascadia Mono",Consolas,monospace',ui='"Segoe UI Variable Display","Segoe UI",system-ui',
++ S1={group:'Serpantinum',after:{name:'ilyamiro',title:'Serpantinum',url:'https://github.com/ilyamiro/serpantinum'}},S2={group:'eDEX-UI',after:{name:'GitSquared',title:'eDEX-UI',url:'https://github.com/GitSquared/edex-ui'}},S3={group:'end-4',after:{name:'end-4',title:'dots-hyprland',url:'https://github.com/end-4/dots-hyprland'}};
++ // The four columns of a control room, shared by both of its colours.
++ const room=c=>({fx:'none',src:'custom',style:'soft',mode:'dark',radius:4,gap:12,border:0,solid:88,glass:0,shadow:false,dim:62,blur:8,depth:0,shape:'square',lockShape:'circle',icons:'plain',font:'Bahnschrift,"Segoe UI"',head:'Bahnschrift,"Segoe UI"',ease:'snappy',open:'fade',lock:'control',strip:'slant',barStyle:'hud',barSize:36,barGap:0,wsStyle:'tabs',dockFx:'glow',dockMark:'line',dockGap:12,
++  bars:{top:[['facts'],['ws'],['conn','battery','quick']],bottom:E(),left:E(),right:E()},
++  widgets:[w('clock','secs',0,0,9,3.6),w('panel','facts',0,4,9,6),w('panel','cores',0,10.4,9,6.6),w('panel','memory',0,17.4,9,4.6),w('shell','tabs',9.6,0,28.8,17),w('globe','dots',39,0,9,10.6),w('panel','network',39,11,9,6),w('visual','mirror',39,17.4,9,4.6),w('board','lines',9.6,17.4,28.8,9.6),w('session','row',0,22.4,9,4.6),w('panel','desk',39,22.4,9,4.6)],...c});
++ Object.assign(LAYOUTS,{
++ nightroad:{n:'Night road',...S1,s:{wall:'w7',fx:'none',src:'custom',seed:'#c9d36a',style:'soft',radius:12,gap:8,solid:94,shadow:false,font:mono,head:mono,shape:'cookie',icons:'colour',lock:'orbit',barStyle:'cells',barSize:46,barGap:5,wsStyle:'pac',strip:'slant',dockGap:8,
++  bars:{top:E(),bottom:[['launch','ws','track','player'],['secs','weather'],['rings','lang','conn','volume','meter']],left:E(),right:E()},
++  widgets:[w('clock','hands',35,2.5,10,11,'clear'),w('music','halo',1,15.5,16,10),w('year','weeks',18,19.5,14,6)]}},
++ halfbar:{n:'Half bar',...S1,s:{wall:'w23',fx:'none',src:'wall',style:'soft',radius:18,gap:10,solid:97,shadow:false,font:mono,head:'"Segoe UI Black","Segoe UI"',shape:'flower',icons:'colour',lock:'flip',ease:'spring',barStyle:'flare',barSize:52,barText:95,strip:'slant',dockFx:'wave',dockZoom:55,dockSize:84,dockGap:10,
++  bars:{top:[[],['tools','ws','track','bigclock','daystack','weather','conn','meter'],[]],bottom:[[],['dock'],[]],left:E(),right:E()},
++  widgets:[w('clock','stretch',2,5,11,15,'clear')]}},
++ picframe:{n:'Picture frame',...S1,s:{wall:'w20',fx:'none',src:'wall',style:'deep',radius:26,gap:12,solid:100,shadow:false,font:mono,head:mono,shape:'cookie',icons:'mono',lock:'poster',barStyle:'frame',barSize:46,wsStyle:'trace',dockFx:'swell',dockZoom:35,dockGap:8,strip:'slant',
++  bars:{top:[['launch','ws','app2'],['stamp'],['spark','volume','meter']],bottom:E(),left:[[],['dock'],['power']],right:E()},
++  widgets:[w('clock','hands',36,2,10,11,'clear'),w('stopwatch','plain',1,1,9,6)]}},
++ control:{n:'Control room',...S2,s:room({wall:'w2',seed:'#aacfd1'})},
++ embers:{n:'Orange grid',...S2,s:room({wall:'redlight',seed:'#d9743c',style:'vivid',fx:'dust'})},
++ impulse:{n:'Impulse',...S3,s:{wall:'w23',pick:1,fx:'none',src:'wall',style:'soft',radius:22,gap:10,solid:96,font:ui,head:ui,shape:'cookie',icons:'round',lock:'toolbar',barStyle:'hug',barSize:44,barGap:4,wsStyle:'icons',dockFx:'lift',
++  bars:{top:[['launch','app2'],['dials','music','ws','stamp','tools'],['quick','meter']],bottom:E(),left:E(),right:E()},
++  widgets:[w('clock','block',37,5,8,11,'clear'),w('toggles','tiles',1,1,11,9.5),w('sliders','thick',1,11,11,4.5),w('calendar','month',1,16,11,10)]}},
++ leafrail:{n:'Leaf rail',...S3,s:{wall:'w0',fx:'fireflies',src:'custom',seed:'#b9e07a',style:'soft',radius:20,gap:10,solid:92,font:ui,head:ui,shape:'burst',icons:'round',lock:'toolbar',lockShape:'burst',barStyle:'frame',barSize:50,wsStyle:'linked',dockFx:'swell',dockZoom:30,
++  bars:{top:E(),bottom:E(),left:[['launch','dials'],['ws'],['bigclock','meter','quick']],right:E()},
++  widgets:[w('clock','cookie',33,2,11,11,'clear'),w('board','caps',9,15.5,28,10.5),w('music','wavy',1,2,12,8),w('map','grid',14,2,16,7)]}},
++ waffle:{n:'Waffle',...S3,s:{wall:'w3',fx:'none',src:'wall',style:'soft',mode:'auto',radius:10,gap:10,solid:90,glass:14,font:ui,head:ui,shape:'square',lockShape:'circle',icons:'colour',lock:'toolbar',barStyle:'full',barSize:54,barGap:4,dockFx:'swell',dockZoom:18,dockSize:78,dockGap:10,dockMark:'line',lPos:'bottom',
++  bars:{top:E(),bottom:[['weather'],['launch','find','dock'],['lang','quick','wintime']],left:E(),right:E()},
++  widgets:[w('weather','card',1,1,12,4.6),w('calendar','month',1,6,12,10),w('missions','chips',13.5,1,9,8),w('session','grid',13.5,9.5,9,6.5)]}},
++ })}
++// A layout whose picture is not on this PC gets another one. (build.mjs reads this file without the pictures.)
++const pre=k=>{const s={...clone(BASE),...clone((LAYOUTS[k]||LAYOUTS.blossom).s)};if(typeof WALLS!=='undefined'&&!WALLS.some(w=>w.id===s.wall))s.wall=WALLS[0].id;return s};
  let S=pre('blossom'),hist=[],fut=[],lastK='',lastT=0;
  const store={get(k){try{return JSON.parse(localStorage.getItem('usbkit-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('usbkit-'+k,JSON.stringify(v))}catch{}}};
 +// Everything a setting may be. A new choice or a wider slider in shell.js must be added here too.
 +const CHOICES={trans:['circle','wipe','slant','curtain','rise','zoom','fade'],fx:['none','petals','snow','rain','fireflies','stars','leaves','bubbles','embers','dust'],
-+ src:['wall','custom'],style:['soft','vivid','deep','duo','mono'],mode:['dark','light','auto'],icons:['mono','colour','shape','plain'],
-+ barStyle:['pills','join','float','full','slant','notch','under','outline','bare'],wsStyle:['dots','numbers'],tile:['dwindle','main','columns','grid','stack','float'],
++ src:['wall','custom'],style:['soft','vivid','deep','duo','mono'],mode:['dark','light','auto'],icons:['mono','colour','shape','plain','round','ring','fill'],
++ barStyle:['pills','join','float','full','slant','notch','under','outline','bare','cells','link','hug','frame','flare','hud'],wsStyle:['dots','numbers','linked','icons','morph','trace','bars','pac','tabs'],dockFx:['wave','swell','lift','glow','none'],dockMark:['dot','line','ring','none'],strip:['row','slant'],tile:['dwindle','main','columns','grid','stack','float'],
 + ease:['smooth','spring','bounce','snappy','none'],open:['pop','rise','fade'],slide:['vertical','horizontal'],lPos:['top','center','bottom'],panel:['left','right']};
-+const RANGES={radius:[0,44],gap:[0,40],border:[0,6],solid:[20,100],glass:[0,40],scale:[70,150],blur:[0,40],dim:[0,80],depth:[0,4],rotate:[0,60],pick:[0,5],barSize:[24,72],barGap:[0,24],fade:[40,100],speed:[30,250],idle:[0,30]};
++const RANGES={radius:[0,44],gap:[0,40],border:[0,6],solid:[20,100],glass:[0,40],scale:[70,150],blur:[0,40],dim:[0,80],depth:[0,4],rotate:[0,60],pick:[0,5],barSize:[24,96],barGap:[0,24],barLen:[40,100],barText:[70,160],dockZoom:[0,100],dockSize:[50,100],dockGap:[0,32],fade:[40,100],speed:[30,250],idle:[0,30]};
 +const GRID=[48,27],MAX={widgets:40,blocks:20,text:20000,font:200,name:60};
 +const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k),within=(n,a,b)=>Math.min(b,Math.max(a,n));
  // Only takes over what it knows, so a broken or strange file can do no harm.
@@ -57,7 +109,20 @@ diff -ruN --strip-trailing-cr -x walls.js a/engine/core.js b/engine/core.js
  function set(p,{log=true}={}){
    const k=Object.keys(p).join(),t=performance.now();
    if(log){if(k!==lastK||t-lastT>700){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()}fut=[];lastK=k;lastT=t}
-@@ -111,7 +127,7 @@
+   S={...S,...clone(p)};apply();store.set('now',S)}
+ function back(a,b){if(!a.length)return toast('Nothing more to go back to.');b.push(JSON.stringify(S));S=JSON.parse(a.pop());lastK='';apply();store.set('now',S)}
++// A random desktop. Parts are mixed, but the blocks on the bars and the places of the widgets come from real layouts, so it still works.
++const BARS=['barStyle','barSize','barGap','barLen','barText','bars','wsStyle','dockFx','dockZoom','dockSize','dockGap','dockMark'];
++function surpriseBar(){const a=pre(rand(Object.keys(LAYOUTS))),p={};for(const k of BARS)p[k]=a[k];
++  Object.assign(p,{barStyle:rand(CHOICES.barStyle),barSize:rand([40,44,48,54,60]),barGap:rand([4,6,8,10]),wsStyle:rand(CHOICES.wsStyle),dockFx:rand(['wave','wave','swell','lift','glow']),dockZoom:rand([25,40,55]),dockGap:rand([6,8,12]),dockMark:rand(CHOICES.dockMark)});
++  // Tabs carry names, so they need a wide bar.
++  if(p.wsStyle==='tabs'&&!p.bars.top[1].includes('ws'))p.wsStyle='linked';return p}
++function surprise(){const L=Object.keys(LAYOUTS),x=pre(rand(L)),y=pre(rand(L)),p={wall:rand(WALLS).id,trans:rand(['circle','wipe','slant','curtain','rise','zoom']),src:'wall',pick:rand([0,0,1,2]),style:rand(['soft','soft','vivid','duo','deep']),mode:rand(['dark','dark','dark','light']),radius:rand([0,6,14,22,30,38]),gap:rand([6,10,14,20]),solid:rand([60,80,94,100]),shape:rand(Object.keys(SHAPES)),icons:rand(CHOICES.icons),...surpriseBar(),fx:rand(['none','none','petals','snow','rain','fireflies','stars']),font:x.font,head:x.head,lock:rand(Object.keys(LK)),lockShape:rand(Object.keys(SHAPES)),ease:rand(['smooth','spring','snappy','bounce']),strip:rand(CHOICES.strip),blur:0,dim:0};
++  p.glass=p.solid<90?16:0;p.border=rand([0,0,0,1,2]);const W=y.widgets.length?y.widgets:x.widgets;p.widgets=W.map(o=>['clock','date','visual'].includes(o.t)?{...o,v:rand(WG[o.t].vs)}:o);return p}
+ const undo=()=>back(hist,fut),redo=()=>back(fut,hist);
+ 
+ // ---------- Colours, taken from the picture
+@@ -111,7 +165,7 @@
  function glide(){mx+=(tx-mx)*.07;my+=(ty-my)*.07;layer();if(Math.abs(tx-mx)+Math.abs(ty-my)>.003)requestAnimationFrame(glide);else run=false}
  addEventListener('pointermove',e=>{if(!S.depth||still)return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;if(!run){run=true;requestAnimationFrame(glide)}});
  let fxNow='';
@@ -66,9 +131,27 @@ diff -ruN --strip-trailing-cr -x walls.js a/engine/core.js b/engine/core.js
    f.innerHTML=Array.from({length:n},()=>{const d=r(9,20);return`<i style="left:${r(0,104)}%;--y:${r(0,60)}%;--d:${d}s;--w:-${r(0,d)}s;--k:${r(.45,1.25)}"></i>`}).join('')}
  
  // ---------- Apply
+@@ -131,14 +185,14 @@
+   const s=` scale(${f.w/to.w},${f.h/to.h})`;
+   e.mv=e.animate([{transform:at==='none'?`translate(${f.x-to.x}px,${f.y-to.y}px)`+s:`translate3d(${f.x}px,${f.y}px,0)`+s},{transform:at}],{duration:m,easing:EASE[S.ease]||EASE.smooth})}
+ function apply(){
+-  const m=S.ease==='none'?0:(S.ease==='snappy'?180:S.ease==='spring'?540:320)*100/Math.max(25,S.speed),v={r:S.radius+'px',gap:S.gap+'px',bd:S.border+'px',solid:S.solid+'%',glass:S.glass+'px',scale:S.scale/100,font:S.font,head:S.head,m:m+'ms',mw:m*1.3+'ms',e:EASE[S.ease]||EASE.smooth,bar:S.barSize+'px','bg-gap':S.barGap+'px',bm:Math.min(S.gap,10)+'px',shape:shape(S.shape),lshape:shape(S.lockShape),dim:S.dim/100,fade:S.fade/100,wf:S.blur?`blur(${S.blur}px)`:'none',in:{pop:'pop',rise:'rise',fade:'fadein'}[S.open]||'pop'};
++  const m=S.ease==='none'?0:(S.ease==='snappy'?180:S.ease==='spring'?540:320)*100/Math.max(25,S.speed),v={r:S.radius+'px',gap:S.gap+'px',bd:S.border+'px',solid:S.solid+'%',glass:S.glass+'px',scale:S.scale/100,font:S.font,head:S.head,m:m+'ms',mw:m*1.3+'ms',e:EASE[S.ease]||EASE.smooth,bar:S.barSize+'px','bg-gap':S.barGap+'px',blen:S.barLen+'%',bt:S.barText/100,ds:S.dockSize/100,dg:S.dockGap+'px',bm:Math.min(S.gap,10)+'px',shape:shape(S.shape),lshape:shape(S.lockShape),dim:S.dim/100,fade:S.fade/100,wf:S.blur?`blur(${S.blur}px)`:'none',in:{pop:'pop',rise:'rise',fade:'fadein'}[S.open]||'pop'};
+   for(const k in v)if(changed('v'+k,v[k]))R.style.setProperty('--'+k,v[k]);
+   B.className=B.className.replace(/\b(b-|icons-)\S+/g,'').trim();B.classList.add('b-'+S.barStyle,'icons-'+S.icons);
+   for(const[c,x]of[['sh',S.shadow],['glass',S.glass>0],['hidebar',S.hide],['notitle',!S.titles]])B.classList.toggle(c,!!x);
+-  $('launch').className=(S.lPic?'pic ':'')+'l-'+S.lPos;$('side').className=S.panel;
++  $('launch').className=(S.lPic?'pic ':'')+'l-'+S.lPos;$('side').className=S.panel;$('strip').classList.toggle('slant',S.strip==='slant');
+   if(changed('col',[S.wall,S.src,S.seed,S.pick,S.style,S.mode]))colours();
+   wallpaper();effects();layer();
+-  if(changed('bars',[S.bars,S.pins,S.wsStyle,S.barStyle]))drawBars();
++  if(changed('bars',[S.bars,S.pins,S.wsStyle,S.barStyle,S.dockFx,S.dockZoom,S.dockMark]))drawBars();
+   if(changed('wid',S.widgets))drawWidgets();
+   if(changed('side',S.panelW))drawSide();
+   if(changed('css',S.css))$('own').textContent=S.css;
 diff -ruN --strip-trailing-cr -x walls.js a/engine/more.js b/engine/more.js
 --- a/engine/more.js	1970-01-01 05:30:00.000000000 +0530
-+++ b/engine/more.js	2026-12-27 20:18:57.282117700 +0530
++++ b/engine/more.js	2026-12-27 20:44:39.701774000 +0530
 @@ -0,0 +1,115 @@
 +// More parts for the desktop: clock faces, widgets, bar blocks and lock screens. Loaded after parts.js.
 +'use strict';
@@ -185,9 +268,65 @@ diff -ruN --strip-trailing-cr -x walls.js a/engine/more.js b/engine/more.js
 + uptime(e){e.innerHTML=`<div class="upc"><div class="art"></div><div class="row">${['days','hours','min'].map(n=>`<p><b class="big"></b><br><span class="dm">${n}</span></p>`).join('')}<button class="btn" aria-label="Lock">${ic('lock')}</button></div></div>`;const a=e.querySelector('.art'),n=e.querySelectorAll('b'),f=()=>a.style.cssText=bg(S.wall);f();on('set',f);every(e,()=>upFor().forEach((v,i)=>n[i].textContent=v));e.querySelector('button').onclick=()=>lock(true)}});
 +WG.text={n:'Your text',i:'font',w:14,h:4,vs:['plain','script'],mk(e,o){e.innerHTML=`<div class="in textw t-${o.v}"><input maxlength="60" placeholder="Your text" aria-label="Your text" spellcheck="false"></div>`;const i=e.querySelector('input'),f=()=>i.style.fontSize=`min(66cqh,${Math.min(40,165/Math.max(6,i.value.length||9))}cqw)`;i.value=o.text||'';f();i.oninput=f;i.onchange=()=>{const x=S.widgets.find(q=>q.id===o.id);if(x){x.text=i.value;sig.wid=JSON.stringify(S.widgets);store.set('now',S)}}}};
 +}
+diff -ruN --strip-trailing-cr -x walls.js a/engine/parts.js b/engine/parts.js
+--- a/engine/parts.js	2026-12-27 20:44:39.511491000 +0530
++++ b/engine/parts.js	2026-12-27 20:44:39.685466300 +0530
+@@ -16,7 +16,7 @@
+ const hello=()=>{const h=new Date().getHours();return(h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(S.name?', '+S.name:'')};
+ 
+ // ---------- Music. Add your own songs and the player, equalizer and moving bars become real.
+-const M={i:2,on:true,pos:71,list:[['Night bus','Example artist',192,'w24'],['Paper lanterns','Example artist',168,'w20'],['Platform 4','Example artist',245,'cyborg'],['Rain on tin','Example artist',217,'w7'],['Long way home','Example artist',301,'w6'],['Static bloom','Example artist',179,'w16']],au:null,an:null,eq:null,vol:60};
++const M={i:2,on:true,pos:71,list:[['Night bus','Example artist',192,'w24'],['Paper lanterns','Example artist',168,'w20'],['Platform 4','Example artist',245,'umbrella'],['Rain on tin','Example artist',217,'w7'],['Long way home','Example artist',301,'w6'],['Static bloom','Example artist',179,'w16']],au:null,an:null,eq:null,vol:60};
+ const song=()=>M.list[M.i],mt=s=>(s/60|0)+':'+String(s%60|0).padStart(2,'0');
+ function play(i=M.i,on=true){const ch=i!==M.i;M.i=(i+M.list.length)%M.list.length;if(ch)M.pos=0;M.on=on;if(song()[4]){if(!M.au)sound();if(ch||!M.au.src)M.au.src=song()[4];on?M.au.play().catch(()=>{}):M.au.pause()}emit('music')}
+ function sound(){M.au=new Audio();const c=new AudioContext(),s=c.createMediaElementSource(M.au);let n=s;M.eq=[60,230,910,3600,14000].map((f,i)=>{const q=c.createBiquadFilter();q.type=i?i>3?'highshelf':'peaking':'lowshelf';q.frequency.value=f;q.gain.value=S.eq[i];n.connect(q);n=q;return q});M.an=c.createAnalyser();M.an.fftSize=512;M.an.smoothingTimeConstant=.82;n.connect(M.an);M.an.connect(c.destination);M.au.volume=M.vol/100;M.au.onended=()=>play(M.i+1);M.au.ontimeupdate=()=>M.pos=M.au.currentTime}
+@@ -48,7 +48,7 @@
+ // ---------- Widgets
+ const vols=()=>`<label class="row">${ic('vol')}<input type="range" data-s="vol" aria-label="Volume"></label><label class="row">${ic('sun')}<input type="range" min="25" data-s="bri" aria-label="Brightness"></label>`;
+ const Q={wifi:true,bt:false,quiet:false,night:false,bri:100};
+-function slid(e){for(const r of e.querySelectorAll('input[data-s]')){r.value=r.dataset.s==='vol'?M.vol:Q.bri;const f=()=>r.style.setProperty('--v',(r.value-(r.min||0))/(100-(r.min||0))*100+'%');f();r.oninput=()=>{f();if(r.dataset.s==='vol'){M.vol=+r.value;if(M.au)M.au.volume=M.vol/100}else{Q.bri=+r.value;$('shade').style.opacity=(100-Q.bri)/115}}}}
++function slid(e){on('vol',()=>{for(const r of e.querySelectorAll('[data-s=vol]')){r.value=M.vol;r.style.setProperty('--v',M.vol+'%')}});for(const r of e.querySelectorAll('input[data-s]')){r.value=r.dataset.s==='vol'?M.vol:Q.bri;const f=()=>r.style.setProperty('--v',(r.value-(r.min||0))/(100-(r.min||0))*100+'%');f();r.oninput=()=>{f();if(r.dataset.s==='vol'){M.vol=+r.value;if(M.au)M.au.volume=M.vol/100;emit('vol')}else{Q.bri=+r.value;$('shade').style.opacity=(100-Q.bri)/115}}}}
+ const ctl='<button class="rb" data-m="-1" aria-label="Previous">'+ic('prev')+'</button><button class="rb on" data-m="0" aria-label="Play or pause"></button><button class="rb" data-m="1" aria-label="Next">'+ic('next')+'</button>';
+ function music(e){const u=()=>{if(!e.isConnected&&e.ok)return;e.ok=1;const s=song();for(const n of e.querySelectorAll('[data-t]'))n.textContent=n.dataset.t==='n'?s[0]:s[1];for(const a of e.querySelectorAll('[data-a]'))a.style.cssText=bg(s[3]);for(const b of e.querySelectorAll('[data-m="0"]'))b.innerHTML=ic(M.on?'pause':'play')};on('music',u);u();every(e,()=>{for(const p of e.querySelectorAll('[data-pos]'))p.style.transform=`scaleX(${song()[2]?M.pos/song()[2]:0})`;for(const p of e.querySelectorAll('[data-time]'))p.textContent=mt(M.pos)+' / '+mt(song()[2])});e.addEventListener('click',v=>{const b=v.target.closest('[data-m]');if(b){const k=+b.dataset.m;k?play(M.i+k):play(M.i,!M.on)}})}
+ const T=()=>store.get('tasks')||[['Back up the laptop',1],['Finish the physics lab report',0],['Send the form to college',0],['Clean up Downloads',0]];
+@@ -92,12 +92,28 @@
+  launch:{n:'Search',i:'grid',mk:e=>{e.innerHTML=ic('grid');e.dataset.act='launch'}},
+  ws:{n:'Desktops',i:'win',mk(e){e.innerHTML=`<div class="ws ${S.wsStyle==='numbers'?'num':''}">${[0,1,2,3,4].map(i=>`<button data-ws="${i}" aria-label="Desktop ${i+1}">${S.wsStyle==='numbers'?i+1:''}</button>`).join('')}</div>`;const f=()=>e.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.classList.toggle('has',desks[i].w.length>0)});on('ws',f);f()}},
+  title:{n:'Window name',i:'win',mk(e){e.innerHTML=ic('win')+'<span class="lbl ell" style="max-width:13rem"></span>';const f=()=>e.lastChild.textContent=desks[cur].on?.app.n||'Desktop '+(cur+1);on('ws',f);f()}},
+- dock:{n:'App dock',i:'grid',mk(e){e.style.paddingInline='.45rem';if(e.vert)e.style.padding='.45rem 0';e.innerHTML=`<div class="dock">${S.pins.map(k=>`<button data-app="${k}" title="${APPS[k].n}" aria-label="${APPS[k].n}">${appIcon(k)}</button>`).join('')}</div>`;const d=e.firstChild,f=()=>d.querySelectorAll('button').forEach(b=>b.classList.toggle('run',desks.some(x=>x.w.some(q=>q.id===b.dataset.app))));on('ws',f);f();
+-   // Where the icons rest is measured once per visit, so moving the mouse only costs one cheap step per frame.
+-   let mid=null,wide=1,at=0,due=0;const grow=()=>{due=0;if(mid)[...d.children].forEach((b,i)=>{const k=Math.max(0,1-Math.abs(at-mid[i])/(wide*2.4)),s=k*k*(3-2*k),y=(e.edge==='left'||e.edge==='top'?1:-1)*s*11;b.style.transform=s?`translate(${e.vert?y+'px,0':'0,'+y+'px'}) scale(${1+s*.45})`:''})};
+-   d.onpointermove=v=>{if(B.classList.contains('edit')||still)return;if(!mid){const o=d.getBoundingClientRect();wide=d.firstElementChild?.offsetWidth||1;mid=[...d.children].map(b=>e.vert?o.top+b.offsetTop-d.offsetTop+b.offsetHeight/2:o.left+b.offsetLeft-d.offsetLeft+b.offsetWidth/2)}at=e.vert?v.clientY:v.clientX;due||=requestAnimationFrame(grow)};
+-   d.onpointerleave=()=>{mid=null;for(const b of d.children)b.style.transform=''};
+-   d.addEventListener('click',v=>{const b=v.target.closest('button');if(b&&!still&&!B.classList.contains('edit'))b.firstElementChild.animate({transform:['none',e.vert?`translateX(${e.edge==='left'?'':'-'}35%)`:`translateY(${e.edge==='top'?'':'-'}35%)`,'none']},{duration:380,easing:'cubic-bezier(.3,0,.3,1)'})})}},
++ dock:{n:'App dock',i:'grid',mk(e){e.classList.add('dockb');e.innerHTML=`<div class="dock fx-${S.dockFx} mk-${S.dockMark}">${S.pins.map(k=>`<button data-app="${k}" title="${APPS[k].n}" aria-label="${APPS[k].n}">${appIcon(k)}</button>`).join('')}</div>`;const d=e.firstChild,f=()=>d.querySelectorAll('button').forEach(b=>b.classList.toggle('run',desks.some(x=>x.w.some(q=>q.id===b.dataset.app))));on('ws',f);f();
++   // Icons that grow push the others aside, so they never touch. Every step eases towards the mouse, so a fast move is as smooth as a slow one.
++   const wide=S.dockFx==='wave'?2.6:1.1,zoom=S.dockZoom/100;if(still||!zoom||!['wave','swell'].includes(S.dockFx))return click();
++   let mid=null,size=1,at=0,aim=0,amp=0,want=0,last=0,run=false;const L=[...d.children],zone=()=>e.parentNode,kin=()=>[...(zone()?.children||[])],ax=n=>e.vert?`0,${n}px`:`${n}px,0`;
++   d.style.setProperty('--o',{top:'50% 0',bottom:'50% 100%',left:'0 50%',right:'100% 50%'}[e.edge]);
++   const grow=u=>L.map((_,i)=>{const k=Math.max(0,1-Math.abs(u-mid[i])/(size*wide));return size*zoom*amp*k*k*(3-2*k)});
++   // How far a point of the resting dock moves when the icons before it have grown.
++   const move=(g,u)=>{let s=0;for(let i=0;i<g.length;i++){const k=Math.max(0,Math.min(1,(u-mid[i])/size+.5));s+=g[i]*k}return s};
++   const clear=()=>{for(const b of L)b.style.transform='';for(const b of kin())b.style.translate='';for(const x of[e,zone()])for(const k of['--gl','--gr'])x?.style.removeProperty(k)};
++   const step=t=>{if(!e.isConnected||!mid){run=false;return}const dt=Math.min(50,t-last||16);last=t;const k=1-Math.exp(-dt/45);at+=(aim-at)*k;amp+=(want-amp)*(1-Math.exp(-dt/(want?70:95)));
++    if(!want&&amp<.004){amp=0;run=false;mid=null;return clear()}
++    // The outer end of the dock stays where it is. The middle one grows both ways.
++    const z=+zone().dataset.z,hold=G=>z===0?0:z===2?G:G/2;let u=at,g;for(let i=0;i<7;i++){g=grow(u);const G=g.reduce((a,b)=>a+b,0);u=at-move(g,u)+hold(G)}
++    g=grow(u);const G=g.reduce((a,b)=>a+b,0),A=hold(G);let s=0;L.forEach((b,i)=>{b.style.transform=`translate(${ax((s+g[i]/2-A).toFixed(2))}) scale(${(1+g[i]/size).toFixed(4)})`;s+=g[i]});
++    let after=false;for(const b of kin()){if(b===e)after=true;else b.style.translate=ax((after?G-A:-A).toFixed(2)).replace(',',' ')}
++    for(const x of[e,zone()]){x.style.setProperty('--gl',A.toFixed(2)+'px');x.style.setProperty('--gr',(G-A).toFixed(2)+'px')}
++    if(Math.abs(aim-at)<.05&&Math.abs(want-amp)<.002){run=false;return}requestAnimationFrame(step)};
++   const wake=()=>{if(!run){run=true;last=0;requestAnimationFrame(t=>{last=t-16;step(t)})}};
++   d.onpointermove=v=>{if(B.classList.contains('edit')||v.pointerType==='touch'||!L.length)return;const o=d.getBoundingClientRect(),k=(e.vert?o.height/d.offsetHeight:o.width/d.offsetWidth)||1;aim=(e.vert?v.clientY-o.top:v.clientX-o.left)/k;
++    if(!mid){size=L[0].offsetWidth||1;mid=L.map(b=>e.vert?b.offsetTop+b.offsetHeight/2:b.offsetLeft+b.offsetWidth/2);at=aim}want=1;wake()};
++   d.onpointerleave=()=>{want=0;if(mid)wake()};click();
++   function click(){d.addEventListener('click',v=>{const b=v.target.closest('button');if(b&&!still&&!B.classList.contains('edit'))b.firstElementChild.animate({transform:['none',e.vert?`translateX(${e.edge==='left'?'':'-'}35%)`:`translateY(${e.edge==='top'?'':'-'}35%)`,'none']},{duration:380,easing:'cubic-bezier(.3,0,.3,1)'})})}}},
+  clock:{n:'Clock',i:'clock',mk(e){e.style.fontWeight=700;e.dataset.act='panel';every(e,()=>e.innerHTML=e.vert?hm().slice(0,S.secs?3:2).join('<br>'):time())}},
+  date:{n:'Date',i:'cal',mk(e){every(e,()=>e.textContent=e.vert?date({day:'numeric'})+' '+date({month:'short'}):date({weekday:'short',day:'numeric',month:'short'}))}},
+  island:{n:'Island',i:'music',mk(e){e.classList.add('isl');e.innerHTML=`<b data-c></b><div class="shape art" data-a></div><span class="nm ell" data-t="n" style="max-width:11rem"></span><canvas class="mini nm"></canvas><span class="mv ell"></span>`;every(e,()=>e.querySelector('[data-c]').textContent=time());music(e);vis(e.querySelector('canvas'),'mirror');e.dataset.pop='music'}},
 diff -ruN --strip-trailing-cr -x walls.js a/engine/setup.js b/engine/setup.js
 --- a/engine/setup.js	1970-01-01 05:30:00.000000000 +0530
-+++ b/engine/setup.js	2026-12-27 20:18:57.276481600 +0530
++++ b/engine/setup.js	2026-12-27 20:44:39.689015200 +0530
 @@ -0,0 +1,24 @@
 +// A setup code: the look of a desktop as text that can be copied. It never holds anything personal.
 +'use strict';
@@ -214,14 +353,14 @@ diff -ruN --strip-trailing-cr -x walls.js a/engine/setup.js b/engine/setup.js
 +  // wall is the picture it was made with. s.wall differs when this PC does not have that picture.
 +  return{name:line(o.name,40),by:line(o.by,40),open:(Array.isArray(o.open)?o.open:[]).filter(a=>has(APPS,a)).slice(0,6),wall:/^\w{1,40}$/.test(o.s.wall)?String(o.s.wall):'',s:share(clean(o.s))}}
 diff -ruN --strip-trailing-cr -x walls.js a/engine/shell.js b/engine/shell.js
---- a/engine/shell.js	2026-12-27 20:18:57.011838600 +0530
-+++ b/engine/shell.js	2026-12-27 20:18:57.269061200 +0530
+--- a/engine/shell.js	2026-12-27 20:44:39.513489600 +0530
++++ b/engine/shell.js	2026-12-27 20:44:39.682957100 +0530
 @@ -8,7 +8,7 @@
      S.bars[g].forEach((z,zi)=>{const h=el(`<div class="zone" data-g="${g}" data-z="${zi}"></div>`);b.append(h);
        z.forEach((k,i)=>{const e=el(`<div class="blk" data-b="${k}" data-i="${i}" title="${BL[k].n}"></div>`);e.style.setProperty('--dl',n++*28+'ms');e.vert=g==='left'||g==='right';e.edge=g;h.append(e);owned(e,()=>BL[k].mk(e));if(e.dataset.act||e.dataset.pop||e.dataset.app){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',BL[k].n)}})})}
    pads();emit('ws')}
 -function pads(){const bm=S.barStyle==='full'?0:Math.min(S.gap,10);for(const[g,k]of[['top','T'],['bottom','B'],['left','L'],['right','R']]){PAD[k]=S.hide||!S.bars[g].some(z=>z.length)?0:S.barSize+bm;R.style.setProperty('--pad'+k,PAD[k]+'px')}}
-+function pads(){const bm=['full','notch','under'].includes(S.barStyle)?0:Math.min(S.gap,10);for(const[g,k]of[['top','T'],['bottom','B'],['left','L'],['right','R']]){PAD[k]=S.hide||!S.bars[g].some(z=>z.length)?0:S.barSize+bm;R.style.setProperty('--pad'+k,PAD[k]+'px')}}
++function pads(){const bm=['full','notch','under','hug','frame','flare','hud'].includes(S.barStyle)?0:Math.min(S.gap,10);for(const[g,k]of[['top','T'],['bottom','B'],['left','L'],['right','R']]){PAD[k]=S.hide||!S.bars[g].some(z=>z.length)?(S.barStyle==='frame'?10:0):S.barSize+bm;R.style.setProperty('--pad'+k,PAD[k]+'px')}}
  let popE=null;
  function pop(b,k){const was=popE?.k;closePop();if(was===k)return;const p=el('<div class="pop box" style="padding:0;height:9rem"><div class="wg" style="position:absolute;inset:0"><div style="border-radius:0;animation:none"></div></div></div>');p.k=k;popE=p;B.append(p);owned(p,()=>WG[k].mk(p.firstChild.firstChild,{v:k==='music'?'wide':'graph'}));
    const r=b.getBoundingClientRect(),w0=p.offsetWidth,h0=p.offsetHeight,g=b.edge;let x=r.left+r.width/2-w0/2,y=g==='bottom'?r.top-h0-10:r.bottom+10;if(g==='left'){x=r.right+10;y=r.top}if(g==='right'){x=r.left-w0-10;y=r.top}
@@ -234,16 +373,17 @@ diff -ruN --strip-trailing-cr -x walls.js a/engine/shell.js b/engine/shell.js
  const space=()=>{const g=S.gap;return{x:PAD.L+g,y:PAD.T+g,w:innerWidth-PAD.L-PAD.R-2*g,h:innerHeight-PAD.T-PAD.B-2*g}};
  const rectOf=o=>{const a=space();return{x:a.x+o.x/COL*a.w,y:a.y+o.y/ROW*a.h,w:o.w/COL*a.w,h:o.h/ROW*a.h}};
  function under(){const L=desks[cur].w.filter(w=>!w.fl||w.full||innerWidth<760).map(w=>w.r),h=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;if(B.classList.contains('side')){const w=23*rem()+S.gap*2;L.push({x:S.panel==='left'?0:innerWidth-PAD.R-w,y:0,w,h:innerHeight})}for(const o of S.widgets){const r=rectOf(o);wEl[o.id]?.e.classList.toggle('under',!B.classList.contains('edit')&&L.some(q=>h(q,r)))}}
-@@ -80,13 +80,16 @@
+@@ -80,13 +80,15 @@
  
  // ---------- Layouts
  const mine=()=>store.get('mine')||{};
 +const openAll=L=>{desks.forEach(d=>[...d.w].forEach(w=>w.auto&&closeW(w)));L.forEach((a,i)=>setTimeout(()=>openW(a,{auto:true,desk:0}),still?0:120+i*130))};
  function use(k,own0){const o=own0?clean(mine()[k]):pre(k),keep={name:S.name,keys:S.keys,pins:S.pins,css:S.css,eq:S.eq,idle:S.idle,rotate:S.rotate};if(own0)delete keep.pins;
 -  desks.forEach(d=>[...d.w].forEach(w=>w.auto&&closeW(w)));pt=[.5,.5];set({...o,...keep});(LAYOUTS[k]?.open&&!own0?LAYOUTS[k].open:[]).forEach((a,i)=>setTimeout(()=>openW(a,{auto:true,desk:0}),still?0:120+i*130));toast((own0?k:LAYOUTS[k].n)+' is on.')}
+-function shuffle(){const a=rand(Object.keys(LAYOUTS)),b=rand(Object.keys(LAYOUTS)),x=pre(a),y=pre(b),p={wall:rand(WALLS).id,trans:rand(['circle','wipe','slant','curtain','rise','zoom']),src:'wall',pick:rand([0,0,1,2]),style:rand(['soft','soft','vivid','duo','deep']),mode:rand(['dark','dark','dark','light']),radius:rand([0,6,14,22,30,38]),gap:rand([6,10,14,20]),solid:rand([60,80,94,100]),shape:rand(Object.keys(SHAPES)),icons:rand(['mono','colour','shape','plain']),barStyle:rand(['pills','join','float','slant','full','bare']),bars:x.bars,barSize:rand([34,38,42,48]),fx:rand(['none','none','petals','snow','rain','fireflies','stars']),font:y.font,head:y.head,lock:rand(Object.keys(LK)),lockShape:rand(Object.keys(SHAPES)),ease:rand(['smooth','spring','snappy','bounce'])};
+-  p.glass=p.solid<90?16:0;p.border=rand([0,0,0,1,2]);const L=y.widgets.length?y.widgets:x.widgets;if(L.length)p.widgets=L.map(o=>({...o,v:rand(WG[o.t].vs)}));pt=[Math.random(),Math.random()];set(p)}
 +  pt=[.5,.5];set({...o,...keep});openAll(!own0&&LAYOUTS[k]?.open||[]);toast((own0?k:LAYOUTS[k].n)+' is on.')}
- function shuffle(){const a=rand(Object.keys(LAYOUTS)),b=rand(Object.keys(LAYOUTS)),x=pre(a),y=pre(b),p={wall:rand(WALLS).id,trans:rand(['circle','wipe','slant','curtain','rise','zoom']),src:'wall',pick:rand([0,0,1,2]),style:rand(['soft','soft','vivid','duo','deep']),mode:rand(['dark','dark','dark','light']),radius:rand([0,6,14,22,30,38]),gap:rand([6,10,14,20]),solid:rand([60,80,94,100]),shape:rand(Object.keys(SHAPES)),icons:rand(['mono','colour','shape','plain']),barStyle:rand(['pills','join','float','slant','full','bare']),bars:x.bars,barSize:rand([34,38,42,48]),fx:rand(['none','none','petals','snow','rain','fireflies','stars']),font:y.font,head:y.head,lock:rand(Object.keys(LK)),lockShape:rand(Object.keys(SHAPES)),ease:rand(['smooth','spring','snappy','bounce'])};
-   p.glass=p.solid<90?16:0;p.border=rand([0,0,0,1,2]);const L=y.widgets.length?y.widgets:x.widgets;if(L.length)p.widgets=L.map(o=>({...o,v:rand(WG[o.t].vs)}));pt=[Math.random(),Math.random()];set(p)}
++function shuffle(){pt=[Math.random(),Math.random()];set(surprise())}
  const nextWall=(d=1)=>set({wall:WALLS[(WALLS.findIndex(x=>x.id===S.wall)+d+WALLS.length)%WALLS.length].id});
  setInterval(()=>{if(S.rotate&&Date.now()-rot>S.rotate*6e4&&!document.hidden){rot=Date.now();nextWall()}if(S.idle&&Date.now()-act>S.idle*6e4&&!B.classList.contains('locked'))lock(true)},5000);let rot=Date.now(),act=Date.now();for(const e of['pointermove','keydown','pointerdown'])addEventListener(e,()=>act=Date.now(),{passive:true});
 -async function addWall(file){if(!file)return;try{const u=URL.createObjectURL(file),i=await load(u),mk=(W,H,q)=>{const k=Math.min(1,Math.max(W/i.naturalWidth,H/i.naturalHeight)),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};const x={id:'own'+Date.now(),n:file.name.replace(/\.\w+$/,'').slice(0,30),src:mk(1920,1080,.88),th:mk(208,117,.7),own:1};URL.revokeObjectURL(u);WALLS.unshift(x);thumbs[x.id]=await load(x.th);await db('put',x).catch(()=>toast('Added, but only until you close this page.'));set({wall:x.id});emit('walls')}catch{toast('That file is not a picture I can open.')}}
@@ -253,20 +393,21 @@ diff -ruN --strip-trailing-cr -x walls.js a/engine/shell.js b/engine/shell.js
  const db=(op,v)=>new Promise((r,x)=>{const o=indexedDB.open('usbkit',1);o.onupgradeneeded=()=>o.result.createObjectStore('w',{keyPath:'id'});o.onerror=x;o.onsuccess=()=>{const t=o.result.transaction('w','readwrite').objectStore('w'),q=op==='put'?t.put(v):op==='del'?t.delete(v):t.getAll();q.onsuccess=()=>r(q.result);q.onerror=x}});
  
  // ---------- Overlays
-@@ -132,10 +135,10 @@
+@@ -132,10 +134,10 @@
  const fo=o=>o.map(n=>[FONTS[n],n]);
  const PG={
   layouts:{n:'Layouts',i:'grid',draw:drawLayouts,rows:[]},
 - wall:{n:'Wallpaper',i:'img',draw:drawWalls,rows:[seg('trans','How it changes',[['circle','Circle'],['wipe','Wipe'],['slant','Slant'],['curtain','Curtain'],['rise','Rise'],['zoom','Zoom'],['fade','Fade']]),seg('fx','Weather on top',[['none','None'],['petals','Petals'],['snow','Snow'],['rain','Rain'],['fireflies','Fireflies'],['stars','Stars']]),rg('blur','Blur',0,40,' px'),rg('dim','Darken',0,80,'%'),rg('depth','Follows the mouse',0,4,'x','0 keeps it still',.5),tg('zoom','Breathes when you change desktops'),rg('rotate','New one every',0,60,' min','0 is never')]},
-+ wall:{n:'Wallpaper',i:'img',draw:drawWalls,rows:[seg('trans','How it changes',[['circle','Circle'],['wipe','Wipe'],['slant','Slant'],['curtain','Curtain'],['rise','Rise'],['zoom','Zoom'],['fade','Fade']]),seg('fx','Weather on top',[['none','None'],['petals','Petals'],['snow','Snow'],['rain','Rain'],['fireflies','Fireflies'],['stars','Stars'],['leaves','Leaves'],['bubbles','Bubbles'],['embers','Embers'],['dust','Dust']]),rg('blur','Blur',0,40,' px'),rg('dim','Darken',0,80,'%'),rg('depth','Follows the mouse',0,4,'x','0 keeps it still',.5),tg('zoom','Breathes when you change desktops'),rg('rotate','New one every',0,60,' min','0 is never')]},
-  colour:{n:'Colours',i:'brush',rows:[seg('src','Colours come from',[['wall','The wallpaper'],['custom','My own colour']]),{k:'pick',l:'Main colour from the picture',t:'swatch'},{k:'seed',l:'My own colour',t:'color'},seg('style','Mood',[['soft','Soft'],['vivid','Vivid'],['deep','Deep'],['duo','Two colours'],['mono','Grey']]),seg('mode','Light or dark',[['dark','Dark'],['light','Light'],['auto','Follow the picture']]),seg('icons','App icons',[['mono','One colour'],['colour','Colourful'],['shape','In a shape'],['plain','Plain']])]},
+- colour:{n:'Colours',i:'brush',rows:[seg('src','Colours come from',[['wall','The wallpaper'],['custom','My own colour']]),{k:'pick',l:'Main colour from the picture',t:'swatch'},{k:'seed',l:'My own colour',t:'color'},seg('style','Mood',[['soft','Soft'],['vivid','Vivid'],['deep','Deep'],['duo','Two colours'],['mono','Grey']]),seg('mode','Light or dark',[['dark','Dark'],['light','Light'],['auto','Follow the picture']]),seg('icons','App icons',[['mono','One colour'],['colour','Colourful'],['shape','In a shape'],['plain','Plain']])]},
++ wall:{n:'Wallpaper',i:'img',draw:drawWalls,rows:[seg('strip','Picture list',[['row','Row'],['slant','Slanted']]),seg('trans','How it changes',[['circle','Circle'],['wipe','Wipe'],['slant','Slant'],['curtain','Curtain'],['rise','Rise'],['zoom','Zoom'],['fade','Fade']]),seg('fx','Weather on top',[['none','None'],['petals','Petals'],['snow','Snow'],['rain','Rain'],['fireflies','Fireflies'],['stars','Stars'],['leaves','Leaves'],['bubbles','Bubbles'],['embers','Embers'],['dust','Dust']]),rg('blur','Blur',0,40,' px'),rg('dim','Darken',0,80,'%'),rg('depth','Follows the mouse',0,4,'x','0 keeps it still',.5),tg('zoom','Breathes when you change desktops'),rg('rotate','New one every',0,60,' min','0 is never')]},
++ colour:{n:'Colours',i:'brush',rows:[seg('src','Colours come from',[['wall','The wallpaper'],['custom','My own colour']]),{k:'pick',l:'Main colour from the picture',t:'swatch'},{k:'seed',l:'My own colour',t:'color'},seg('style','Mood',[['soft','Soft'],['vivid','Vivid'],['deep','Deep'],['duo','Two colours'],['mono','Grey']]),seg('mode','Light or dark',[['dark','Dark'],['light','Light'],['auto','Follow the picture']]),seg('icons','App icons',[['mono','One colour'],['colour','Colourful'],['shape','In a shape'],['plain','Plain'],['round','Round'],['ring','Outlined'],['fill','Filled']])]},
   shape:{n:'Shape',i:'win',rows:[rg('radius','Round corners',0,44,' px'),{k:'shape',l:'Shape of small things',t:'shapes'},rg('gap','Space between things',0,40,' px'),rg('border','Outline',0,6,' px'),rg('solid','How solid panels are',20,100,'%'),rg('glass','Glass blur',0,40,' px','Needs a stronger PC'),tg('shadow','Shadows'),rg('scale','Size of everything',70,150,'%','',5)]},
 - bars:{n:'Bars',i:'bars',rows:[{l:'Drag blocks to any edge',d:'Or press E at any time',t:'btn',n:'Edit the desktop',f:()=>toggle('edit',true)},seg('barStyle','Bar style',[['pills','Pills'],['join','Joined'],['float','Floating'],['full','Full width'],['slant','Slanted'],['bare','No background']]),rg('barSize','Thickness',24,72,' px'),rg('barGap','Space between blocks',0,24,' px'),tg('hide','Hide until I point at the edge'),seg('wsStyle','Desktops show as',[['dots','Dots'],['numbers','Numbers']]),{k:'pins',l:'Apps in the dock',t:'chips',from:()=>Object.keys(APPS).filter(k=>k!=='empty').map(k=>[k,APPS[k].n])}]},
-+ bars:{n:'Bars',i:'bars',rows:[{l:'Drag blocks to any edge',d:'Or press E at any time',t:'btn',n:'Edit the desktop',f:()=>toggle('edit',true)},seg('barStyle','Bar style',[['pills','Pills'],['join','Joined'],['float','Floating'],['full','Full width'],['slant','Slanted'],['notch','Notch'],['under','Underline'],['outline','Outline'],['bare','No background']]),rg('barSize','Thickness',24,72,' px'),rg('barGap','Space between blocks',0,24,' px'),tg('hide','Hide until I point at the edge'),seg('wsStyle','Desktops show as',[['dots','Dots'],['numbers','Numbers']]),{k:'pins',l:'Apps in the dock',t:'chips',from:()=>Object.keys(APPS).filter(k=>k!=='empty').map(k=>[k,APPS[k].n])}]},
++ bars:{n:'Bars',i:'bars',rows:[{l:'Drag blocks to any edge',d:'Or press E at any time',t:'btn',n:'Edit the desktop',f:()=>toggle('edit',true)},seg('barStyle','Bar style',[['pills','Pills'],['join','Joined'],['float','Floating'],['full','Full width'],['slant','Slanted'],['notch','Notch'],['under','Underline'],['outline','Outline'],['bare','No background'],['cells','Tiles'],['link','Linked'],['hug','Hugging'],['frame','Frame'],['flare','Melted'],['hud','Control room']]),{l:'Try a random bar',t:'btn',n:'Surprise me',f:()=>set(surpriseBar())},rg('barSize','Thickness',24,96,' px'),rg('barLen','Length',40,100,'%'),rg('barText','Text and icons',70,160,'%','',5),rg('barGap','Space between blocks',0,24,' px'),tg('hide','Hide until I point at the edge'),seg('wsStyle','Desktops show as',[['dots','Dots'],['numbers','Numbers'],['linked','Linked numbers'],['icons','App icons'],['morph','Shapes'],['trace','Line'],['bars','Bars'],['pac','Maze'],['tabs','Tabs']]),head('Dock'),seg('dockFx','When I point at an icon',[['wave','Wave'],['swell','One grows'],['lift','Lifts'],['glow','Lights up'],['none','Nothing']]),rg('dockZoom','How much icons grow',0,100,'%','For Wave and One grows',5),rg('dockSize','Icon size',50,100,'%','Compared to the bar'),rg('dockGap','Space between icons',0,32,' px'),seg('dockMark','Open apps show',[['dot','A dot'],['line','A line'],['ring','A ring'],['none','Nothing']]),{k:'pins',l:'Apps in the dock',t:'chips',from:()=>Object.keys(APPS).filter(k=>k!=='empty').map(k=>[k,APPS[k].n])}]},
   windows:{n:'Windows',i:'full',rows:[seg('tile','How windows arrange',[['dwindle','Spiral'],['main','Main and side'],['columns','Columns'],['grid','Grid'],['stack','Stack'],['float','Float']]),tg('titles','Title bars'),rg('fade','Windows in the background',40,100,'%'),tg('hover','Point at a window to choose it')]},
   motion:{n:'Motion',i:'motion',rows:[seg('ease','Feeling',[['smooth','Smooth'],['spring','Springy'],['bounce','Bouncy'],['snappy','Snappy'],['none','No motion']]),rg('speed','Speed',30,250,'%','',5),seg('open','Windows open with',[['pop','Pop'],['rise','Rise'],['fade','Fade']]),seg('slide','Desktops slide',[['vertical','Up and down'],['horizontal','Sideways']])]},
   text:{n:'Text and clock',i:'font',rows:[seg('font','Text',fo(['Segoe UI','Bahnschrift','Cascadia','Georgia','Sitka','Ink Free'])),{k:'font',l:'Any font on this PC',d:'Type its name',t:'text'},seg('head','Titles and big numbers',fo(['Black','Bahnschrift','Condensed','Cascadia','Georgia','Impact','Handwriting','Gabriola'])),{k:'head',l:'Any font for titles',d:'Type its name',t:'text'},tg('h12','12-hour clock'),tg('secs','Show seconds'),{k:'name',l:'Your name',d:'For the greeting. Stays on this PC',t:'text',ph:'Name'}]},
-@@ -165,12 +168,58 @@
+@@ -165,12 +167,58 @@
    else{c=el(`<div style="text-align:right"><button class="btn ${r.q?'q':''}">${r.n}</button></div>`);c.firstChild.onclick=r.f}
    on('set',s);s();return c}
  function drawWalls(h){h.innerHTML=`<div class="row" style="margin-bottom:1rem;flex-wrap:wrap"><label class="btn">${ic('plus')}Add your own picture<input type="file" accept="image/*" hidden></label><button class="btn q">${ic('dice')}Any</button></div><div class="cards"></div><h3>More</h3><div></div>`;h.querySelector('input').onchange=e=>addWall(e.target.files[0]);h.querySelector('.btn.q').onclick=()=>set({wall:rand(WALLS).id});const c=h.querySelector('.cards'),f=()=>{c.innerHTML='';for(const x of WALLS){const b=el(`<div class="card" data-id="${x.id}" role="button" tabindex="0"><span class="pv" style="background-image:url('${x.th}')"></span><p class="ell"></p>${x.own?`<button class="x" aria-label="Remove">${ic('x')}</button>`:''}</div>`);b.querySelector('p').textContent=x.n;c.append(b)}s()},s=()=>[...c.children].forEach(b=>b.classList.toggle('on',b.dataset.id===S.wall));f();on('walls',f);on('set',s);
@@ -276,7 +417,7 @@ diff -ruN --strip-trailing-cr -x walls.js a/engine/shell.js b/engine/shell.js
    const bar=(z,i,pos)=>z.length?`<i style="${pos(i,z.length)}"></i>`:'';v.innerHTML=o.bars.top.map((z,i)=>bar(z,i,(i,n)=>`top:3%;height:7%;width:${8+n*5}%;${['left:2%','left:50%;transform:translateX(-50%)','right:2%'][i]}`)).join('')+o.bars.bottom.map((z,i)=>bar(z,i,(i,n)=>`bottom:3%;height:7%;width:${8+n*5}%;${['left:2%','left:50%;transform:translateX(-50%)','right:2%'][i]}`)).join('')+o.bars.left.map((z,i)=>bar(z,i,(i,n)=>`left:1.5%;width:4%;height:${12+n*7}%;${['top:12%','top:50%;transform:translateY(-50%)','bottom:12%'][i]}`)).join('')+o.bars.right.map((z,i)=>bar(z,i,(i,n)=>`right:1.5%;width:4%;height:${12+n*7}%;${['top:12%','top:50%;transform:translateY(-50%)','bottom:12%'][i]}`)).join('')+o.widgets.map(q=>`<i class="${q.tone==='clear'||q.tone==='accent'?'a':''}" style="left:${6+q.x/COL*88}%;top:${12+q.y/ROW*76}%;width:${q.w/COL*88-1}%;height:${q.h/ROW*76-1.5}%"></i>`).join('');return v}
 -function drawLayouts(h){h.innerHTML='<h3 style="margin-top:0">Ready to use</h3><div class="cards"></div><h3>Yours</h3><div class="cards"></div><form class="row" style="margin-top:1rem"><input class="field" maxlength="24" placeholder="Name for how it looks now" aria-label="Layout name" style="flex:1"><button class="btn">Save layout</button></form>';const[a,m]=h.querySelectorAll('.cards');for(const k in LAYOUTS){const b=el('<button class="card"></button>');b.append(mini(pre(k)),LAYOUTS[k].n);b.onclick=()=>use(k);a.append(b)}
 -  const f=()=>{const L=mine();m.innerHTML=Object.keys(L).length?'':'<p class="dm">Nothing saved yet. Change things, then save them here.</p>';for(const k in L){const b=el('<div class="card" role="button" tabindex="0"></div>'),x=el(`<button class="x" aria-label="Remove">${ic('x')}</button>`);b.append(mini(clean(L[k])),k,x);b.onclick=()=>use(k,true);b.onkeydown=e=>{if(e.key==='Enter'&&e.target===b)use(k,true)};x.onclick=e=>{e.stopPropagation();const q=mine();delete q[k];store.set('mine',q);f()};m.append(b)}};f();
-+function drawLayouts(h){h.innerHTML='<h3 style="margin-top:0">Ready to use</h3><div class="cards"></div><h3>Yours</h3><div class="cards"></div><form class="row" style="margin-top:1rem"><input class="field" maxlength="24" placeholder="Name for how it looks now" aria-label="Layout name" style="flex:1"><button class="btn">Save layout</button></form><div data-in></div>';const[a,m]=h.querySelectorAll('.cards');for(const k in LAYOUTS){const b=el('<button class="card"></button>');b.append(mini(pre(k)),LAYOUTS[k].n);b.onclick=()=>use(k);a.append(b)}
++function drawLayouts(h){h.innerHTML='<h3 style="margin-top:0">Ready to use</h3><div class="cards"></div><h3>Yours</h3><div class="cards"></div><form class="row" style="margin-top:1rem"><input class="field" maxlength="24" placeholder="Name for how it looks now" aria-label="Layout name" style="flex:1"><button class="btn">Save layout</button></form><div data-in></div>';const[a,m]=h.querySelectorAll('.cards');{const b=el(`<button class="card"><span class="pv lucky">${ic('dice')}</span>Surprise me</button>`);b.onclick=shuffle;a.append(b)}for(const k in LAYOUTS){const b=el('<button class="card"></button>');b.append(mini(pre(k)),LAYOUTS[k].n);b.onclick=()=>use(k);a.append(b)}
 +  const f=()=>{const L=mine();m.innerHTML=Object.keys(L).length?'':'<p class="dm">Nothing saved yet. Change things, then save them here.</p>';for(const k in L){const b=el('<div class="card" role="button" tabindex="0"></div>'),x=el(`<button class="x" aria-label="Remove">${ic('x')}</button>`);b.append(mini(clean(L[k])),k,x);b.onclick=()=>use(k,true);b.onkeydown=e=>{if(e.key==='Enter'&&e.target===b)use(k,true)};x.onclick=e=>{e.stopPropagation();const q=mine();delete q[k];store.set('mine',q);f()};m.append(b)}};f();on('mine',f);drawPaste(h.lastChild);
    h.querySelector('form').onsubmit=e=>{e.preventDefault();const n=e.target[0].value.trim();if(!n)return e.target[0].focus();store.set('mine',{...mine(),[n]:S});e.target[0].value='';f();toast(n+' is saved.')}}
 +
@@ -328,17 +469,142 @@ diff -ruN --strip-trailing-cr -x walls.js a/engine/shell.js b/engine/shell.js
  const keyName=k=>k===' '?'Space':k.split('+').map(x=>x===' '?'Space':x[0].toUpperCase()+x.slice(1)).join(' + ');
  let rec=null;
  function drawKeys(h){h.innerHTML='<p class="dm" style="margin-bottom:.8rem">Click a key, then press the new one.</p>';const L=el('<div></div>');h.append(L);const f=()=>{L.innerHTML='';for(const k in ACT){const o=el(`<div class="opt" data-l="${ACT[k][0]}"><div>${ACT[k][0]}</div><button class="key ${rec===k?'rec':''}">${rec===k?'Press a key':esc(keyName(S.keys[k]))}</button></div>`);o.lastChild.onclick=()=>{rec=rec===k?null:k;f()};L.append(o)}L.append(el('<div class="opt"><div>Go to a desktop</div><span class="key">1 to 5</span></div>'))};f();on('set',f);on('rec',f)}
-@@ -211,5 +260,6 @@
+@@ -211,5 +259,6 @@
    const s=store.get('now');S=s?clean(s):pre('blossom');
    await Promise.all(WALLS.map(async x=>{try{thumbs[x.id]=await load(x.th);swatches(thumbs[x.id],x.id)}catch{}}));
    colours();apply();drawLock($('lock'));kick();
 +  const t=store.get('before');if(t?.s){trial={s:clean(t.s),name:String(t.name||''),got:Array.isArray(t.got)?t.got:[]};trialBar()}
    if(!store.get('seen')){await wait(1700);lock(false);await wait(1200);toast('Space: search. E: edit. Comma: settings.');store.set('seen',1)}else{await wait(500);lock(false)}
  })();
+diff -ruN --strip-trailing-cr -x walls.js a/engine/shells.js b/engine/shells.js
+--- a/engine/shells.js	1970-01-01 05:30:00.000000000 +0530
++++ b/engine/shells.js	2026-12-27 20:44:39.699773400 +0530
+@@ -0,0 +1,112 @@
++// Parts after three other desktops: Serpantinum (github.com/ilyamiro/serpantinum), eDEX-UI (github.com/GitSquared/edex-ui) and end-4's dots-hyprland (github.com/end-4/dots-hyprland).
++// Written from scratch: only the look is shared, not the code. Loaded after more.js.
++'use strict';
++{
++const looks=(t,L)=>{const g=WG[t],mk=g.mk;g.vs.push(...Object.keys(L));g.mk=(e,o)=>Object.hasOwn(L,o.v)?L[o.v](e,o):mk(e,o)};
++const upText=()=>{const m=(Date.now()-D.t0)/6e4|0;return m<60?m+' min':(m/60|0)+'h '+m%60+'m'},topApp=i=>desks[i]?.w?.at(-1)?.app;
++const net=()=>navigator.connection||{};
++
++// ---------- Desktop switchers. Every one is a row of five buttons with, for some, one mark that slides between them.
++const five=(e,c,inside,mark='')=>{e.innerHTML=`<div class="ws w-${c}">${mark}${[0,1,2,3,4].map(i=>`<button data-ws="${i}" aria-label="Desktop ${i+1}">${inside(i)}</button>`).join('')}</div>`;return e.firstChild};
++const follow=(h,f)=>{const b=[...h.querySelectorAll('button')];let was=cur;const g=()=>{h.style.setProperty('--i',cur);if(cur!==was)h.classList.toggle('back',cur<was);was=cur;b.forEach((x,i)=>{x.classList.toggle('on',i===cur);x.classList.toggle('has',desks[i].w.length>0);x.classList.toggle('next',desks[i].w.length>0&&desks[i+1]?.w.length>0);f?.(x,i)})};on('ws',g);g()};
++const slider='<s></s>';
++const SWITCH={
++ linked:e=>follow(five(e,'linked',i=>`<b>${i+1}</b>`,slider)),
++ icons:e=>follow(five(e,'icons',()=>'<b></b>',slider),(b,i)=>{const k=topApp(i)?.i||'';if(b.dataset.k!==k){b.dataset.k=k;b.firstChild.innerHTML=k?ic(k):''}}),
++ morph(e){const F=['circle','diamond','square','gem','trefoil'],T=['clover','cookie','leaf','flower','square'];follow(five(e,'morph',()=>'<b></b>'),(b,i)=>b.firstChild.style.clipPath=shape(i===cur?'burst':(desks[i].w.length?T:F)[i]))},
++ trace:e=>follow(five(e,'trace',()=>'<b></b>',slider)),
++ bars:e=>follow(five(e,'bars',()=>'<b></b>')),
++ pac:e=>follow(five(e,'pac',()=>'<svg viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10l-2.700-2.400-2.600 2.400-2.700-2.400L9.300 21l-2.600-2.400z"/><circle class="ey" cx="9" cy="11" r="2.300"/><circle class="ey" cx="15" cy="11" r="2.300"/><circle class="pu" cx="9.700" cy="11" r="1"/><circle class="pu" cx="15.700" cy="11" r="1"/></svg><b></b>')),
++ tabs:e=>e.vert?SWITCH.linked(e):follow(five(e,'tabs',()=>'<b class="ell"></b>'),(b,i)=>b.firstChild.textContent=topApp(i)?.n||(i===cur?'Desktop '+(i+1):'Empty')),
++};
++{const old=BL.ws.mk;BL.ws.mk=e=>Object.hasOwn(SWITCH,S.wsStyle)?SWITCH[S.wsStyle](e):old(e)}
++
++// ---------- Bar blocks
++const D2=(e,h)=>{e.innerHTML=h;return e.querySelectorAll('[data-x]')};
++const dial=(k,c='')=>`<span class="dial ${c}"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" pathLength="100" transform="rotate(-90 18 18)"/></svg>${ic(k)}</span>`;
++const setDials=(e,v)=>e.querySelectorAll('.v').forEach((c,i)=>c.setAttribute('stroke-dasharray',Math.round(v[i])+' 100'));
++const upper=s=>s.toUpperCase();
++Object.assign(BL,{
++ bigclock:{n:'Big hour',i:'clock',mk(e){const[a,b,c]=D2(e,'<b class="big hh" data-x></b><span class="duo"><b data-x></b><small data-x></small></span>');e.dataset.act='panel';every(e,()=>[a.textContent,b.textContent,c.textContent]=hm())}},
++ daystack:{n:'Day stack',i:'cal',mk(e){const[a,b,c]=D2(e,'<b class="big hh" data-x></b><span class="duo"><b data-x></b><small data-x></small></span>');every(e,()=>{a.textContent=new Date().getDate();b.textContent=upper(date({weekday:'short'}));c.textContent=upper(date({month:'short'}).slice(0,3))})}},
++ stamp:{n:'Time and date',i:'clock',mk(e){e.dataset.act='panel';every(e,()=>e.innerHTML=e.vert?hm().slice(0,2).join('<br>'):`<b>${time()}</b><i class="pt"></i><span>${date({weekday:'short',day:'numeric',month:'short'})}</span>`)}},
++ wintime:{n:'Time over date',i:'clock',mk(e){e.dataset.act='panel';e.classList.add('wint');every(e,()=>e.innerHTML=e.vert?hm().slice(0,2).join('<br>'):`<span class="duo"><span>${time()}</span><small>${new Date().toLocaleDateString('en-GB')}</small></span>`)}},
++ secs:{n:'Clock with seconds',i:'clock',mk(e){e.classList.add('mono','secs');every(e,()=>e.innerHTML=hm().join(e.vert?'<br>':':'))}},
++ facts:{n:'Labelled facts',i:'info',mk(e){e.classList.add('factb');const f=()=>[[new Date().getFullYear(),upper(date({month:'short',day:'numeric'}))],['UPTIME',mt((Date.now()-D.t0)/1000)],['POWER',D.chg?'CHARGE':D.bat+'%']].slice(0,e.vert?1:3);every(e,()=>e.innerHTML=f().map(([a,b])=>`<span class="duo"><small>${a}</small><b>${b}</b></span>`).join(''))}},
++ track:{n:'Song with time',i:'music',mk(e){e.innerHTML='<div class="art cov" data-a></div><span class="duo lbl"><b class="ell" data-t="n"></b><small data-time></small></span>';music(e);e.dataset.pop='music'}},
++ rings:{n:'Load rings',i:'cpu',mk(e){e.innerHTML=['cpu','grid','drop','disk'].slice(0,e.vert?2:4).map(k=>dial(k)).join('');e.title='Processor, memory, temperature and disk (example)';every(e,()=>setDials(e,[D.cpu,D.mem,D.tmp,D.disk]));e.dataset.pop='load'}},
++ dials:{n:'Load with numbers',i:'cpu',mk(e){e.innerHTML=['cpu','grid'].map(k=>dial(k,'full')+'<span class="lbl nn"></span>').join('');e.title='Processor and memory (example)';const n=e.querySelectorAll('.nn');every(e,()=>{setDials(e,[D.cpu,D.mem]);n[0].textContent=Math.round(D.cpu);n[1].textContent=Math.round(D.mem)});e.dataset.pop='load'}},
++ spark:{n:'Load line',i:'motion',mk(e){e.innerHTML='<canvas class="mini wide"></canvas>';e.title='Processor (example)';graph(e.firstChild,[['h','--p2']]);e.dataset.pop='load'}},
++ matrix:{n:'Memory dots',i:'grid',mk(e){const n=e.vert?20:48;e.innerHTML=`<span class="mdots">${'<i></i>'.repeat(n)}</span>`;e.title='Memory (example)';const L=[...e.querySelectorAll('i')];every(e,()=>L.forEach((x,i)=>x.classList.toggle('on',i/n*100<D.mem)))}},
++ conn:{n:'Connection',i:'wifi',mk(e){e.innerHTML=`<span class="lamp">${ic('wifi')}<b class="lbl"></b></span>`;const l=e.firstChild;every(e,()=>{l.classList.toggle('on',navigator.onLine);l.lastChild.textContent=navigator.onLine?'Online':'Offline'});e.dataset.act='panel'}},
++ volume:{n:'Volume',i:'vol',mk(e){let was=60;e.innerHTML=`<span class="lamp">${ic('vol')}<b class="lbl"></b></span>`;e.tabIndex=0;e.title='Scroll to change it, click to mute';const l=e.firstChild,f=()=>{l.classList.toggle('on',M.vol>0);l.lastChild.textContent=M.vol+'%'},to=v=>{M.vol=Math.max(0,Math.min(100,v));if(M.au)M.au.volume=M.vol/100;emit('vol')};on('vol',f);f();
++   l.onclick=()=>{if(document.body.classList.contains('edit'))return;if(M.vol){was=M.vol;to(0)}else to(was)};e.addEventListener('wheel',v=>{v.stopPropagation();to(M.vol-Math.sign(v.deltaY)*5)},{passive:true})}},
++ meter:{n:'Battery meter',i:'bat',mk(e){e.innerHTML='<span class="cell"><i></i><b></b></span>';const[i,b]=e.firstChild.children;every(e,()=>{i.style[e.vert?'height':'width']=D.bat+'%';b.textContent=D.bat;b.className=D.bat>55?'on':'';e.title=D.chg?'Charging':'Battery'})}},
++ lang:{n:'Language',i:'keys',mk(e){e.innerHTML=`<span class="lamp"><b>${upper((navigator.language||'en').slice(0,2))}</b></span>`}},
++ tools:{n:'Tool buttons',i:'gear',mk(e){e.classList.add('toolb');e.innerHTML=[['launch','search','Search'],['mode','moon','Light or dark'],['walls','img','Wallpapers'],['shuffle','dice','Surprise me']].slice(0,e.vert?3:4).map(([a,i,n],k)=>`<button class="lamp ${k===1?'on':''}" data-act="${a}" title="${n}" aria-label="${n}">${ic(i)}</button>`).join('')}},
++ hues:{n:'Wallpaper colours',i:'brush',mk(e){e.classList.add('hueb');const f=()=>{const q=cache[S.wall];if(!q)return;e.innerHTML=q.sw.slice(0,4).map((_,i)=>`<button data-h="${i}" class="${S.src==='wall'&&S.pick===i?'on':''}" style="background:${palette({...S,src:'wall',pick:i},q).p}" aria-label="Colour ${i+1} from the wallpaper"></button>`).join('')};on('set',f);on('wall',f);f();e.addEventListener('click',v=>{const h=v.target.closest('[data-h]')?.dataset.h;if(h&&!document.body.classList.contains('edit'))set({src:'wall',pick:+h})})}},
++ app2:{n:'Window in two lines',i:'win',mk(e){e.innerHTML=ic('win')+'<span class="duo lbl"><small class="ell"></small><b class="ell"></b></span>';const[a,b]=e.lastChild.children,f=()=>{const w=desks[cur].on;a.textContent='Desktop '+(cur+1);b.textContent=w?.app.n||'Nothing open'};on('ws',f);f()}},
++ prism:{n:'Bright window name',i:'spark',mk(e){e.innerHTML=`<span class="prism"><i></i><b class="lbl ell"></b></span>`;const[i,b]=e.firstChild.children;let t='',turn=0;const f=()=>{const n=desks[cur].on?.app.n||'Desktop '+(cur+1);if(n===t)return;t=b.textContent=n;i.style.rotate=(turn+=90)+45+'deg'};on('ws',f);f()}},
++ find:{n:'Search box',i:'search',mk(e){e.innerHTML=ic('search')+'<span class="lbl">Search</span>';e.classList.add('findbx');e.dataset.act='launch'}},
++ up:{n:'Time since start',i:'power',mk(e){every(e,()=>e.innerHTML=e.vert?ic('power'):`<span class="dm">Up</span> ${upText()}`)}},
++});
++
++// ---------- Clock faces
++Object.assign(FACES,{
++ hands(e){e.innerHTML='<div class="handc"><i></i><svg viewBox="0 0 100 100"><g stroke-linecap="round"><path d="M50 50V31" stroke="var(--t)"/><path d="M50 50V22" stroke="var(--p)"/></g><circle cx="50" cy="13" r="3.800" fill="var(--t)"/></svg></div>';e.querySelector('i').style.clipPath=shape('cookie');const[h,m]=e.querySelectorAll('path'),s=e.querySelector('circle');every(e,()=>{const n=new Date(),q=n.getMinutes()+n.getSeconds()/60;h.setAttribute('transform',`rotate(${n.getHours()%12*30+q/2} 50 50)`);m.setAttribute('transform',`rotate(${q*6} 50 50)`);s.setAttribute('transform',`rotate(${n.getSeconds()*6} 50 50)`)})},
++ // The numbers light up as the hands go by.
++ lumen(e){e.innerHTML=`<svg class="lumen" viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="var(--s1)"/>${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return`<text x="${(100+76*Math.sin(a)).toFixed(1)}" y="${(100-76*Math.cos(a)).toFixed(1)}">${i+1}</text>`}).join('')}<g stroke-linecap="round"><path d="M100 100V58" stroke="var(--p)" stroke-width="11"/><path d="M100 100V44" stroke="var(--t)" stroke-width="6"/><path d="M100 112V40" stroke="var(--tx)" stroke-width="1.600"/></g><circle cx="100" cy="100" r="4" fill="var(--s1)"/></svg>`;const t=[...e.querySelectorAll('text')],p=e.querySelectorAll('path'),near=(a,b)=>{const d=Math.abs((a-b+540)%360-180);return Math.max(0,1-d/38)};every(e,()=>{const n=new Date(),s=n.getSeconds()*6,m=n.getMinutes()*6+s/60,h=n.getHours()%12*30+m/12;[h,m,s].forEach((a,i)=>p[i].setAttribute('transform',`rotate(${a} 100 100)`));t.forEach((x,i)=>{const a=(i+1)%12*30;x.style.opacity=.22+.78*Math.max(near(h,a),near(m,a),near(s,a)*.8)})})},
++ stretch(e){e.innerHTML='<svg class="stretch" viewBox="0 0 100 100" preserveAspectRatio="none"><text x="50" y="48" textLength="96" lengthAdjust="spacingAndGlyphs"></text><text x="50" y="98" textLength="96" lengthAdjust="spacingAndGlyphs"></text></svg>';const[a,b]=e.querySelectorAll('text');every(e,()=>{[a.textContent,b.textContent]=hm()})},
++ secs(e){e.innerHTML='<div class="secc"><b></b></div>';const b=e.querySelector('b');every(e,()=>b.innerHTML=hm().join('<i>:</i>'))},
++});
++WG.clock.vs.push('hands','lumen','stretch','secs');
++
++// ---------- Widgets
++const top=(a,b='')=>`<div class="ph"><b>${a}</b><span>${b}</span></div>`,pair=(a,b)=>`<p><small>${a}</small><b>${b}</b></p>`;
++looks('music',{halo(e){e.innerHTML=`<div class="halo"><div class="hd"><canvas class="f"></canvas><div class="hr"><div data-a></div><i></i></div></div><div class="ht"><b class="ell" data-t="n"></b><p class="ell">By <span data-t="a"></span></p><p class="chp"><span class="lamp">${ic('vol')}<b data-v></b></span></p><div class="track"><i data-pos></i></div><small data-time></small><div class="row">${ctl}</div></div></div>`;music(e);const d=e.querySelector('.hr'),v=e.querySelector('[data-v]'),f=()=>d.classList.toggle('go',M.on),g=()=>v.textContent=M.vol+'%';on('music',f);on('vol',g);f();g();
++ const c=e.querySelector('canvas');frame(c,t=>{const[g,x,y]=fit(c),n=72,a=spec(n/2+1,t),R0=Math.min(x,y)*.41;g.lineWidth=Math.max(2,R0*.05);g.lineCap='round';g.beginPath();for(let i=0;i<n;i++){const q=i/n*Math.PI*2-Math.PI/2,h=a[i<=n/2?i:n-i]*Math.min(x,y)*.085;g.moveTo(x/2+Math.cos(q)*R0,y/2+Math.sin(q)*R0);g.lineTo(x/2+Math.cos(q)*(R0+h),y/2+Math.sin(q)*(R0+h))}g.stroke()})}});
++looks('year',{weeks(e){const f=()=>{const y=new Date().getFullYear(),n=yearDay(),L=yearLen(y),s=(new Date(y,0,1).getDay()+6)%7;if(e.day===n)return;e.day=n;e.innerHTML=`<div class="in" style="gap:.6rem"><div class="row"><span class="lamp"><b>${y}</b></span><span class="lamp"><b>Week ${weekNo()}</b></span><span class="lamp"><b>${n} days so far</b></span></div><svg viewBox="0 0 530 70" style="flex:1;min-height:0;width:100%">${Array.from({length:L},(_,i)=>{const k=i+s;return`<rect x="${(k/7|0)*10+.7}" y="${k%7*10+.7}" width="8.600" height="8.600" rx="2" fill="var(${i===n-1?'--p2':i<n?'--dm':'--s3'})" ${i<n-1?'opacity=".55"':''}/>`}).join('')}</svg></div>`};every(e,f)}});
++looks('toggles',{tiles(e){const L=[['wifi','wifi','Wi-Fi'],['bt','bt','Bluetooth'],['night','moon','Night light'],['quiet','bell','Quiet'],['dark','sun','Dark'],['lock','lock','Lock']];e.innerHTML=`<div class="qt">${L.map(([k,i,n])=>`<button data-k="${k}"><i>${ic(i)}</i><span><b class="ell">${n}</b><small></small></span></button>`).join('')}</div>`;const f=()=>e.querySelectorAll('button').forEach(b=>{const k=b.dataset.k,v=k==='dark'?dark:!!Q[k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.querySelector('small').textContent=k==='lock'?'Now':v?'On':'Off'});f();on('set',f);on('q',f);
++ e.onclick=v=>{const k=v.target.closest('[data-k]')?.dataset.k;if(!k)return;if(k==='lock')return lock(true);if(k==='dark')return set({mode:dark?'light':'dark'});Q[k]=!Q[k];if(k==='night'&&$('warm'))$('warm').style.opacity=Q.night?.17:0;emit('q')}}});
++looks('sliders',{thick(e){e.innerHTML=`<div class="thick">${vols()}</div>`;slid(e)}});
++
++// Land on a map with one row for every 6 degrees, from 84 north to 84 south. Each pair is where land starts and ends, in degrees.
++const LAND=[[-60,-30],[-95,-62,-58,-22,50,62],[-115,-72,-62,-20,14,24,94,106],[-157,-150,-125,-78,-54,-22,54,58,70,142],[-166,-84,-78,-62,-52,-36,-23,-15,13,180],[-164,-95,-78,-64,-48,-44,6,12,14,18,22,163],[-162,-158,-131,-80,-78,-57,-10,-6,-4,0,8,140,157,161],[-124,-65,-4,135,141,143],[-124,-71,-9,3,12,16,19,28,30,49,52,131,140,144],[-121,-76,-6,10,22,24,28,50,54,120,127,129,135,140],[-115,-82,-10,33,35,48,50,121,130,132],[-110,-98,-82,-78,-16,36,39,56,68,90,91,117,120,121],[-103,-95,-92,-88,-77,-67,-16,38,43,55,73,84,95,108,120,122],[-87,-84,-75,-70,-17,43,44,50,75,80,99,101,103,109,122,125],[-77,-58,-11,47,80,82,100,102,116,118,124,126],[-80,-50,9,43,99,104,109,117,120,122,131,134],[-81,-36,12,39,105,113,138,147],[-77,-38,14,40,49,50,131,136,142,144],[-71,-40,12,37,44,49,122,146],[-70,-46,14,35,44,47,114,151],[-71,-51,17,31,115,131,134,153],[-73,-57,138,150,174,176],[-74,-64,145,148,172,174],[-75,-66,168,170],[-73,-67],[],[-62,-58,100,140],[-100,-72,-15,170],[-180,180]];
++const isLand=(la,lo)=>{const r=LAND[Math.round((84-la)/6)]||[];for(let i=0;i<r.length;i+=2)if(lo>=r[i]&&lo<=r[i+1])return true;return false};
++let dots;const landDots=()=>{if(dots)return dots;dots=[];for(let la=-84;la<=84;la+=3){const n=Math.round(120*Math.cos(la*Math.PI/180))||1;for(let i=0;i<n;i++){const lo=i/n*360-180;if(isLand(la,lo))dots.push([Math.sin(la*Math.PI/180),Math.cos(la*Math.PI/180),lo*Math.PI/180])}}return dots};
++const PLACE=[['Tokyo',35.7,139.7],['London',51.5,-.1],['New York',40.7,-74],['Sydney',-33.9,151.2]];
++Object.assign(WG,{
++ globe:{n:'Globe',i:'globe',w:9,h:10,vs:['dots','plain'],mk(e,o){e.innerHTML=(o.v==='dots'?`<div class="in pn">${top('WORLD VIEW','')}<div style="flex:1;position:relative"><canvas class="f" style="position:absolute;inset:0"></canvas></div></div>`:'<canvas class="f" style="position:absolute;inset:0"></canvas>');const c=e.querySelector('canvas'),say=e.querySelector('.ph span');let at=-1e9,front='';
++   frame(c,t=>{if(t-at<45)return;at=t;const[g,x,y]=fit(c),R1=Math.min(x,y)*.44,tilt=.35,sT=Math.sin(tilt),cT=Math.cos(tilt),turn=still?0:t/9000,s=Math.max(1.2,R1/62);g.globalAlpha=.16;g.lineWidth=1;g.beginPath();g.arc(x/2,y/2,R1,0,7);g.stroke();
++    const see=(sl,cl,lo)=>{const a=lo+turn,X=cl*Math.sin(a),Z=cl*Math.cos(a);return[x/2+X*R1,y/2-(sl*cT-Z*sT)*R1,sl*sT+Z*cT]};
++    for(const[a,b,l]of landDots()){const[X,Y,Z]=see(a,b,l);if(Z<0)continue;g.globalAlpha=.25+.75*Z;g.fillRect(X-s/2,Y-s/2,s,s)}
++    g.globalAlpha=1;let best=0,name='';const k=(t/1400)%1;for(const[n,la,lo]of PLACE){const r=Math.PI/180,[X,Y,Z]=see(Math.sin(la*r),Math.cos(la*r),lo*r);if(Z<.05)continue;if(Z>best){best=Z;name=n}g.beginPath();g.arc(X,Y,s*1.7,0,7);g.fill();g.globalAlpha=1-k;g.beginPath();g.arc(X,Y,s*(2+k*5),0,7);g.stroke();g.globalAlpha=1}
++    if(say&&name&&name!==front){front=name;say.textContent=name.toUpperCase()+' '+inCity(CITY.find(q=>q[0]===name)[1])}})}},
++ panel:{n:'Status panel',i:'info',w:9,h:6,vs:['facts','cores','memory','network','desk'],mk(e,o){const v=o.v,h=el('<div class="in pn"></div>');e.append(h);
++   if(v==='cores'){h.innerHTML=top('PROCESSOR','EXAMPLE')+`<div class="gl"><div><b>LOAD</b><small></small></div><canvas></canvas></div><div class="gl"><div><b>MEMORY</b><small></small></div><canvas></canvas></div>`;const[a,b]=h.querySelectorAll('canvas'),s=h.querySelectorAll('small');graph(a,[['h','--p2']]);graph(b,[['m','--p2']]);return every(e,()=>{s[0].textContent=Math.round(D.cpu)+'%';s[1].textContent=Math.round(D.mem)+'%'})}
++   if(v==='memory'){const n=140;h.innerHTML=top('MEMORY','')+`<div class="mgrid">${'<i></i>'.repeat(n)}</div>`;const L=[...h.querySelectorAll('.mgrid i')],s=h.querySelector('.ph span'),r=L.map((_,i)=>(i*61+17)%n/n*100);return every(e,()=>{s.textContent=`${Math.round(D.mem)}% USED (EXAMPLE)`;L.forEach((x,i)=>x.classList.toggle('on',r[i]<D.mem))})}
++   h.innerHTML='<div class="ph"><b></b><span></span></div><div class="prs"></div>';const[t,q]=h.firstChild.children,p=h.lastChild;let was='';const f=()=>{const c=net(),[a,b,L]=v==='network'?['NETWORK',navigator.onLine?'ONLINE':'OFFLINE',[['STATE',navigator.onLine?'Online':'Offline'],['TYPE',c.type||c.effectiveType||'Unknown'],['SPEED',c.downlink?c.downlink+' Mb/s':'Unknown'],['DELAY',c.rtt!==undefined?c.rtt+' ms':'Unknown']]]
++     :v==='desk'?['DESKTOP',upper(S.mode),[['PICTURE',WALL(S.wall)?.n||''],['COLOUR',S.src==='custom'?S.seed:'Wallpaper']]]
++     :['SYSTEM','SELMORA',[[new Date().getFullYear(),date({day:'numeric',month:'short'})],['UPTIME',upText()],['POWER',D.chg?'Charging':D.bat+'%'],['CORES',navigator.hardwareConcurrency||'Unknown'],['SCREEN',screen.width+' × '+screen.height],['LANGUAGE',navigator.language]]];t.textContent=a;q.textContent=b;const x=L.map(([a,b])=>pair(a,esc(b))).join('');if(x!==was)p.innerHTML=was=x};every(e,f);on('set',f)}},
++ board:{n:'Keyboard',i:'keys',w:28,h:10,vs:['lines','caps'],mk(e,o){
++   const K=[['Esc|Escape',...'1234567890','-|Minus','=|Equal','Back|Backspace|1.7'],['Tab|Tab|1.5',...'QWERTYUIOP','[|BracketLeft',']|BracketRight','\\|Backslash|1.2'],['Caps|CapsLock|1.8',...'ASDFGHJKL',';|Semicolon',"'|Quote",'Enter|Enter|1.9'],['Shift|ShiftLeft|2.3',...'ZXCVBNM',',|Comma','.|Period','/|Slash','Shift|ShiftRight|2.4'],['Ctrl|ControlLeft|1.5','Alt|AltLeft|1.5','Space|Space|7.5','Alt|AltRight|1.5','Ctrl|ControlRight|1.5']];
++   e.innerHTML=`<div class="kb k-${o.v}">${K.map(r=>`<div>${r.map(k=>{const[n,c,g]=k.split('|'),code=c||(/\d/.test(n)?'Digit'+n:'Key'+n);return`<button data-c="${code}" style="flex:${g||1} 1 0" tabindex="-1">${n}</button>`}).join('')}</div>`).join('')}</div>`;
++   const at={};for(const b of e.querySelectorAll('button'))at[b.dataset.c]=b;on('key',(c,v)=>{at[c]?.classList.toggle('on',v)});
++   // Keeps the text box you were typing in, so the keys on the screen write there.
++   e.addEventListener('pointerdown',v=>{if(!document.body.classList.contains('edit'))v.preventDefault()});e.addEventListener('mousedown',v=>v.preventDefault());
++   e.onclick=v=>{const b=v.target.closest('[data-c]');if(!b||document.body.classList.contains('edit'))return;const c=b.dataset.c;emit('key',c,true);setTimeout(()=>emit('key',c,false),140);if(typeof ACT==='undefined')return;const i=document.activeElement,ch=c==='Space'?' ':b.textContent.length===1?b.textContent.toLowerCase():'';
++     if(i?.matches?.('input:not([type=range]),textarea')){if(ch)i.setRangeText(ch,i.selectionStart,i.selectionEnd,'end');else if(c==='Backspace')i.setRangeText('',i.selectionStart===i.selectionEnd?Math.max(0,i.selectionStart-1):i.selectionStart,i.selectionEnd,'end');else if(c==='Enter')return i.form?.requestSubmit();else if(c==='Escape')return i.blur();else return;return i.dispatchEvent(new Event('input',{bubbles:true}))}
++     if(ch||['Enter','Escape','Tab','Backspace'].includes(c))document.body.dispatchEvent(new KeyboardEvent('keydown',{key:ch||c,code:c,bubbles:true,cancelable:true}))}}},
++ shell:{n:'Terminal on the desktop',i:'term',w:24,h:15,vs:['tabs'],mk(e){const n=5,made=[];e.innerHTML=`<div class="shl"><div class="stabs" role="tablist">${Array.from({length:n},(_,i)=>`<button role="tab" data-i="${i}">${i?'Empty':'Main shell'}</button>`).join('')}</div><div class="sbody"></div></div>`;const b=[...e.querySelectorAll('.stabs button')],h=e.querySelector('.sbody');
++   const go=i=>{if(!made[i]){made[i]=el('<div class="body"></div>');h.append(made[i]);APPS.term.make(made[i],{});if(i)b[i].textContent='Shell '+(i+1)}made.forEach((x,j)=>x&&(x.hidden=j!==i));b.forEach((x,j)=>x.setAttribute('aria-selected',j===i))};go(0);for(const x of b)x.onclick=()=>go(+x.dataset.i)}},
++ map:{n:'Desktop map',i:'win',w:14,h:5,vs:['grid'],mk(e){e.innerHTML=`<div class="dmap">${[0,1,2,3,4].map(i=>`<button data-ws="${i}" aria-label="Desktop ${i+1}"><b>${i+1}</b><span></span></button>`).join('')}</div>`;const b=[...e.querySelectorAll('button')],f=()=>b.forEach((x,i)=>{x.classList.toggle('on',i===cur);x.lastChild.innerHTML=desks[i].w.map((w,k,L)=>{const r=w.r?[w.r.x/innerWidth,w.r.y/innerHeight,w.r.w/innerWidth,w.r.h/innerHeight]:[k/L.length,0,1/L.length,1];return`<i style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%">${ic(w.app?.i)}</i>`}).join('')});on('ws',f);f()}},
++ session:{n:'Big buttons',i:'power',w:12,h:4,vs:['row','grid'],mk(e,o){e.innerHTML=`<div class="sess s-${o.v}">${[['lock','lock','Lock'],['launch','search','Search'],['walls','img','Wallpapers'],['mode','moon','Light or dark'],['shuffle','dice','Surprise me'],['settings','gear','Settings']].slice(0,o.v==='row'?5:6).map(([a,i,n])=>`<button data-act="${a}" title="${n}" aria-label="${n}">${ic(i)}<span class="ell">${n}</span></button>`).join('')}</div>`}},
++});
++for(const[t,v]of[['keydown',true],['keyup',false]])addEventListener(t,e=>emit('key',e.code,v));addEventListener('blur',()=>document.querySelectorAll('.kb .on').forEach(b=>b.classList.remove('on')));
++
++// ---------- Lock screens
++Object.assign(LK,{
++ control:{n:'Control room',mk(e){e.innerHTML='<div data-g style="left:50%;top:44%;width:66cqh;height:66cqh;transform:translate(-50%,-50%)"></div><div data-f style="left:5cqw;top:9cqh;width:26cqw;height:14cqh;container-type:size"></div><div data-s style="left:5cqw;top:26cqh;width:24cqw;height:32cqh;container-type:size"></div><div data-n style="right:5cqw;top:26cqh;width:24cqw;height:32cqh;container-type:size"></div><p data-d style="right:5cqw;top:13cqh;font-size:1.8em"></p><p style="left:0;right:0;bottom:8cqh;text-align:center;letter-spacing:.2em">PRESS ANY KEY</p>';WG.globe.mk(e.querySelector('[data-g]'),{v:'plain'});FACES.secs(e.querySelector('[data-f]'));WG.panel.mk(e.querySelector('[data-s]'),{v:'facts'});WG.panel.mk(e.querySelector('[data-n]'),{v:'network'})}},
++ toolbar:{n:'Toolbar',mk(e){e.innerHTML=`<div data-f style="left:50%;top:42%;width:54cqh;height:54cqh;transform:translate(-50%,-50%);container-type:size"></div><p data-d style="left:0;right:0;top:73cqh;text-align:center;font-size:1.7em"></p><div class="ltool"><span class="tb">${ic('keys')}${(navigator.language||'en').slice(0,2).toUpperCase()}</span><span class="tb mid">Press any key<i>${ic('next')}</i></span><span class="tb">${ic('bat')}<span data-b></span></span></div>`;FACES.hands(e.querySelector('[data-f]'));const b=e.querySelector('[data-b]');every(b,()=>b.textContent=D.bat+'%')}},
++});
++}
 diff -ruN --strip-trailing-cr -x walls.js a/engine/style.css b/engine/style.css
---- a/engine/style.css	2026-12-27 20:18:57.001742400 +0530
-+++ b/engine/style.css	2026-12-27 20:18:57.278009900 +0530
-@@ -183,6 +183,64 @@
+--- a/engine/style.css	2026-12-27 20:44:39.507162300 +0530
++++ b/engine/style.css	2026-12-27 20:44:39.696031100 +0530
+@@ -154,7 +154,7 @@
+ #launch{position:fixed;inset:0;z-index:40;visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s;display:grid;padding:calc(var(--bar) + 2.5rem) 1rem;place-items:center}
+ #launch.l-top{place-items:start center}#launch.l-bottom{place-items:end center}#launch>div{width:min(48rem,94vw);display:grid;grid-template-columns:15rem minmax(0,1fr);overflow:hidden;transform:scale(.88) translateY(1.4rem);transition:transform calc(var(--m)*.8) var(--e)}
+ #launch:not(.pic)>div{grid-template-columns:minmax(0,1fr);width:min(38rem,94vw)}#launch:not(.pic) .art{display:none}#launch>div>div:last-child{padding:.9rem}
+-.launch #launch{visibility:visible;opacity:1}.launch #launch>div{transform:none}#hits{height:23rem;overflow:auto;margin-top:.6rem;scrollbar-width:none}#hits .li{height:2.85rem}#hits .app{width:1.9rem;height:1.9rem;flex:none!important}#hits .li span:nth-child(2){flex:1}
++.launch #launch{visibility:visible;opacity:1;transition:opacity .2s}.launch #launch>div{transform:none}#hits{height:23rem;overflow:auto;margin-top:.6rem;scrollbar-width:none}#hits .li{height:2.85rem}#hits .app{width:1.9rem;height:1.9rem;flex:none!important}#hits .li span:nth-child(2){flex:1}
+ #strip{position:fixed;z-index:33;left:50%;bottom:calc(var(--gap) + var(--padB,0px));width:min(86rem,96vw);padding:.9rem;transform:translate(-50%,130%);visibility:hidden;transition:transform var(--m) var(--e),visibility var(--m)}
+ .strip #strip{transform:translate(-50%,0);visibility:visible}#strip>div{display:flex;gap:.7rem;overflow-x:auto;scrollbar-width:none;padding:.3rem;scroll-behavior:smooth}#strip button.w{flex:none;width:11rem;transition:width .4s var(--e)}#strip .w .art{height:6.4rem;border-radius:calc(var(--r)*.6);outline:3px solid transparent;transition:.3s}#strip .on{width:15rem}#strip .on .art{outline-color:var(--p)}#strip p{font-size:.85em;text-align:center;margin-top:.35rem}
+ #side{position:fixed;z-index:32;top:calc(var(--gap) + var(--padT,0px));bottom:calc(var(--gap) + var(--padB,0px));width:23rem;display:flex;flex-direction:column;gap:var(--gap);overflow:auto;scrollbar-width:none;pointer-events:none;visibility:hidden;transition:visibility var(--m)}
+@@ -183,6 +183,173 @@
  .v-ring{background:color-mix(in srgb,var(--s1) 70%,transparent);backdrop-filter:blur(18px)}.v-cards{background:color-mix(in srgb,var(--s1) 55%,transparent);backdrop-filter:blur(26px)}.v-cards .cg{left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:20em 26em 20em;grid-template-rows:14em 14em;gap:1em}.v-cards .cg>div{background:var(--s1);border-radius:var(--r);padding:1.4em;overflow:hidden}
  .v-term{background:var(--s1);font-family:"Cascadia Mono",Consolas,monospace}
  #lock.demo{cursor:default}.pv #x{display:none}.pv .lk{pointer-events:none}.pv{container-type:size}
@@ -403,3 +669,112 @@ diff -ruN --strip-trailing-cr -x walls.js a/engine/style.css b/engine/style.css
 +.hic{position:absolute;inset:0;padding:8cqh;display:flex;gap:8cqh;align-items:flex-end;font-size:min(16cqh,1.05rem);line-height:1.35}.hic .art{height:100%;aspect-ratio:1;border-radius:calc(var(--r)*.8);flex:none}.hic b{display:block;font-size:1.15em}
 +.upc{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto}.upc .row{padding:5cqmin 5cqw;justify-content:space-between;line-height:1.2;font-size:min(1rem,8cqh)}.upc .big{font-size:1.9em}.upc .btn{padding:0;width:3.2em;height:3.2em;justify-content:center;background:var(--p2);color:var(--in);clip-path:var(--shape);border-radius:0}
 +.textw{padding:0;justify-content:center}.textw input{width:100%;outline:0;font-family:var(--head);color:var(--p2);line-height:1.2;height:100%;user-select:text}.textw input::placeholder{color:inherit;opacity:.8}.textw.t-script input{font:italic 400 1em "Segoe Script","Segoe Print",cursive}
++
++/* ---- Bars, docks and parts after three other desktops. See shells.js. ---- */
++/* Length, and text size. The dock grows by --gl to one side and --gr to the other. */
++.bar.top,.bar.bottom{left:calc(var(--gap) + (100% - var(--blen,100%))/2);right:calc(var(--gap) + (100% - var(--blen,100%))/2)}
++.blk{font-size:calc(1rem*var(--bt,1))}
++.top .blk::before,.bottom .blk::before,.top .zone::before,.bottom .zone::before{left:calc(var(--gl,0px)*-1);right:calc(var(--gr,0px)*-1)}
++.left .blk::before,.right .blk::before,.left .zone::before,.right .zone::before{top:calc(var(--gl,0px)*-1);bottom:calc(var(--gr,0px)*-1)}
++.blk:not(.dockb){--gl:0px;--gr:0px}
++.dockb{padding-inline:max(.4rem,calc(var(--dg,8px)*.75))}.left .dockb,.right .dockb{padding:max(.4rem,calc(var(--dg,8px)*.75)) 0}
++.dock{position:relative;gap:var(--dg,8px)}
++.dock button{--ic:calc(var(--bar)*var(--ds,.8));width:var(--ic);height:var(--ic);font-size:calc(var(--ic)*.44);transform-origin:var(--o,50% 100%)}
++.dock .app{font-size:1em;transition:background .2s,color .2s}.icons-plain .dock .app{font-size:1.3em}.dock.fx-wave button,.dock.fx-swell button{transition:none}
++.dock.fx-lift button{transition:transform .32s cubic-bezier(.3,1.5,.5,1)}.bottom .fx-lift button:hover{transform:translateY(-16%)}.top .fx-lift button:hover{transform:translateY(16%)}.left .fx-lift button:hover{transform:translateX(16%)}.right .fx-lift button:hover{transform:translateX(-16%)}
++.dock.fx-glow button:hover .app{background:var(--p);color:var(--op)}.dock button:active .app{filter:brightness(1.2)}
++.dock .run::after{bottom:-.2rem;left:calc(50% - .15rem);width:.3rem;height:.3rem}.top .dock .run::after{bottom:auto;top:-.2rem}.left .dock .run::after{bottom:auto;left:-.2rem;top:calc(50% - .15rem)}.right .dock .run::after{bottom:auto;left:auto;right:-.2rem;top:calc(50% - .15rem)}
++.mk-none .run::after{display:none}.mk-line .run::after{left:25%;width:50%;height:.18rem}.left .mk-line .run::after,.right .mk-line .run::after{top:25%;height:50%;width:.18rem}
++.dock.mk-ring .run::after{inset:-.14rem;width:auto;height:auto;border:2px solid var(--p);border-radius:calc(var(--r)*.45 + .14rem);background:none}.icons-round .mk-ring .run::after,.icons-ring .mk-ring .run::after{border-radius:50%}
++.icons-round .app{border-radius:50%;background:var(--s3);color:var(--p)}.icons-ring .app{background:none;color:var(--p);box-shadow:inset 0 0 0 2px var(--p);border-radius:50%}.icons-fill .app{background:var(--p);color:var(--op)}.icons-fill .fx-glow button:hover .app{background:var(--t);color:var(--ot)}
++
++/* Bar styles. */
++.glass:not(.calm).b-cells .bar:not(.none)::before,.glass:not(.calm).b-link .blk::before,.glass:not(.calm).b-hug .bar:not(.none)::before,.glass:not(.calm).b-hud .bar:not(.none)::before{backdrop-filter:blur(var(--glass)) saturate(1.3)}
++.b-hug .bar,.b-frame .bar,.b-flare .bar,.b-hud .bar{--gap:0px;--bm:0px}
++/* Tiles: one panel with a tile for every block. */
++.b-cells .bar:not(.none)::before,.b-hug .bar:not(.none)::before,.b-hud .bar:not(.none)::before{background:var(--bg)}
++.b-cells .top,.b-cells .bottom{padding-inline:calc(var(--bar)*.12)}.b-cells .left,.b-cells .right{padding-block:calc(var(--bar)*.12)}
++.b-cells .blk::before{background:var(--s3);opacity:.62;border-radius:min(calc(var(--r)*.7),calc(var(--bar)*.38))}.b-cells .top .blk::before,.b-cells .bottom .blk::before{top:12%;bottom:12%}.b-cells .left .blk::before,.b-cells .right .blk::before{left:12%;right:12%}
++.b-cells .blk:is([data-act],[data-pop]):hover::before{opacity:1}
++/* Linked: neighbours touch, and only the outer corners are round. */
++.b-link .zone{gap:3px}.b-link .blk::before{background:var(--bg);border-radius:.4rem}.b-link .top .blk:first-child::before,.b-link .bottom .blk:first-child::before{border-radius:calc(var(--bar)/2) .4rem .4rem calc(var(--bar)/2)}.b-link .top .blk:last-child::before,.b-link .bottom .blk:last-child::before{border-radius:.4rem calc(var(--bar)/2) calc(var(--bar)/2) .4rem}
++.b-link .left .blk:first-child::before,.b-link .right .blk:first-child::before{border-radius:calc(var(--bar)/2) calc(var(--bar)/2) .4rem .4rem}.b-link .left .blk:last-child::before,.b-link .right .blk:last-child::before{border-radius:.4rem .4rem calc(var(--bar)/2) calc(var(--bar)/2)}.b-link .zone .blk:only-child::before{border-radius:calc(var(--bar)/2)}
++/* Hugging: the bar curves into the screen below it, and the middle blocks sit in soft groups. */
++.b-hug .bar::before{border-radius:0}.b-hug .top,.b-hug .bottom{padding-inline:.5rem}.b-hug .left,.b-hug .right{padding-block:.5rem}
++.b-hug .bar:not(.none)::after{--c:max(var(--r),.6rem);content:'';position:absolute;pointer-events:none;--a:transparent calc(var(--c) - .5px),var(--bg) var(--c)}
++.b-hug .bar.top::after{left:0;right:0;top:100%;height:var(--c);background:radial-gradient(circle at 100% 100%,var(--a)) 0 0/var(--c) var(--c) no-repeat,radial-gradient(circle at 0 100%,var(--a)) 100% 0/var(--c) var(--c) no-repeat}
++.b-hug .bar.bottom::after{left:0;right:0;bottom:100%;height:var(--c);background:radial-gradient(circle at 100% 0,var(--a)) 0 0/var(--c) var(--c) no-repeat,radial-gradient(circle at 0 0,var(--a)) 100% 0/var(--c) var(--c) no-repeat}
++.b-hug .bar.left::after{top:0;bottom:0;left:100%;width:var(--c);background:radial-gradient(circle at 100% 100%,var(--a)) 0 0/var(--c) var(--c) no-repeat,radial-gradient(circle at 100% 0,var(--a)) 0 100%/var(--c) var(--c) no-repeat}
++.b-hug .bar.right::after{top:0;bottom:0;right:100%;width:var(--c);background:radial-gradient(circle at 0 100%,var(--a)) 0 0/var(--c) var(--c) no-repeat,radial-gradient(circle at 0 0,var(--a)) 0 100%/var(--c) var(--c) no-repeat}
++.b-hug .zone:nth-child(2) .blk::before,.b-frame .zone:nth-child(2) .blk::before{background:var(--s2);border-radius:calc(var(--bar)*.3)}.b-hug .top .blk::before,.b-hug .bottom .blk::before,.b-frame .top .blk::before,.b-frame .bottom .blk::before{top:10%;bottom:10%}.b-hug .left .blk::before,.b-hug .right .blk::before,.b-frame .left .blk::before,.b-frame .right .blk::before{left:10%;right:10%}
++/* Frame: a border round the whole screen. The bars are its thick sides. */
++.b-frame::before{content:'';position:fixed;z-index:29;pointer-events:none;top:var(--padT,10px);bottom:var(--padB,10px);left:var(--padL,10px);right:var(--padR,10px);border-radius:max(var(--r),.4rem);box-shadow:0 0 0 100vmax var(--bg)}
++.b-frame .top,.b-frame .bottom{padding-inline:.6rem}.b-frame .left,.b-frame .right{padding-block:.4rem}.hidebar.b-frame .bar:not(.none)::before{background:var(--bg)}
++/* Melted: each group flows out of the edge. */
++.b-flare .zone{gap:0;--c:min(calc(var(--r) + .2rem),calc(var(--bar)*.5));--a:transparent calc(var(--c) - .5px),var(--bg) var(--c)}.b-flare .zone:not(:empty)::before{background:var(--bg)}.b-flare .top .zone,.b-flare .bottom .zone{padding-inline:.5rem}.b-flare .left .zone,.b-flare .right .zone{padding-block:.5rem}
++.b-flare .bottom .zone::before{border-radius:var(--c) var(--c) 0 0}.b-flare .top .zone::before{border-radius:0 0 var(--c) var(--c)}.b-flare .left .zone::before{border-radius:0 var(--c) var(--c) 0}.b-flare .right .zone::before{border-radius:var(--c) 0 0 var(--c)}
++.b-flare .zone:not(:empty)::after{content:'';position:absolute;pointer-events:none;z-index:-1}
++.b-flare .top .zone::after,.b-flare .bottom .zone::after{height:var(--c);left:calc(var(--gl,0px)*-1 - var(--c));right:calc(var(--gr,0px)*-1 - var(--c))}.b-flare .left .zone::after,.b-flare .right .zone::after{width:var(--c);top:calc(var(--gl,0px)*-1 - var(--c));bottom:calc(var(--gr,0px)*-1 - var(--c))}
++.b-flare .bottom .zone::after{bottom:0;background:radial-gradient(circle at 0 0,var(--a)) 0 0/calc(var(--c) + 1px) calc(var(--c) + 1px) no-repeat,radial-gradient(circle at 100% 0,var(--a)) 100% 0/calc(var(--c) + 1px) calc(var(--c) + 1px) no-repeat}
++.b-flare .top .zone::after{top:0;background:radial-gradient(circle at 0 100%,var(--a)) 0 0/calc(var(--c) + 1px) calc(var(--c) + 1px) no-repeat,radial-gradient(circle at 100% 100%,var(--a)) 100% 0/calc(var(--c) + 1px) calc(var(--c) + 1px) no-repeat}
++.b-flare .left .zone::after{left:0;background:radial-gradient(circle at 100% 0,var(--a)) 0 0/calc(var(--c) + 1px) calc(var(--c) + 1px) no-repeat,radial-gradient(circle at 100% 100%,var(--a)) 0 100%/calc(var(--c) + 1px) calc(var(--c) + 1px) no-repeat}
++.b-flare .right .zone::after{right:0;background:radial-gradient(circle at 0 0,var(--a)) 0 0/calc(var(--c) + 1px) calc(var(--c) + 1px) no-repeat,radial-gradient(circle at 0 100%,var(--a)) 0 100%/calc(var(--c) + 1px) calc(var(--c) + 1px) no-repeat}
++/* Control room: thin lines with small end marks. */
++.b-hud .bar::before{border-radius:0}.b-hud .top,.b-hud .bottom{padding-inline:.8rem}.b-hud .zone{gap:0}.b-hud .top .blk,.b-hud .bottom .blk{padding-inline:1rem}
++.b-hud .bar .zone:not(:empty)::before{--l:color-mix(in srgb,var(--p) 55%,transparent);border-radius:0;background:linear-gradient(var(--l) 0 0) 0 100%/100% 1px,linear-gradient(var(--l) 0 0) 0 100%/1px 7px,linear-gradient(var(--l) 0 0) 100% 100%/1px 7px;background-repeat:no-repeat;bottom:3px}.b-hud .bar.bottom .zone:not(:empty)::before{background-position:0 0;bottom:0;top:3px;background-position:0 0,0 0,100% 0}
++.b-hud .bar.left .zone:not(:empty)::before,.b-hud .bar.right .zone:not(:empty)::before{bottom:0;background:linear-gradient(var(--l) 0 0) 100% 0/1px 100%,linear-gradient(var(--l) 0 0) 100% 0/7px 1px,linear-gradient(var(--l) 0 0) 100% 100%/7px 1px;background-repeat:no-repeat}.b-hud .zone:nth-child(2):has(.w-tabs)::before{background:none!important}
++
++/* Desktop switchers. --pt is the step from one to the next, and --i the one you are on. */
++.ws[class*=w-]{position:relative;gap:0;--cs:calc(var(--bar)*.62);--pt:var(--cs)}.ws[class*=w-] button{position:relative;width:var(--pt);height:var(--cs);border-radius:0;background:none;opacity:1;display:grid;place-items:center;color:var(--dm)}.left .ws[class*=w-] button,.right .ws[class*=w-] button{width:var(--cs);height:var(--pt)}
++.ws b{font-weight:600;font-size:.88em;position:relative}.ws>s{position:absolute;left:0;top:0;width:var(--cs);height:var(--cs);translate:calc(var(--i)*var(--pt)) 0;transition:translate .42s cubic-bezier(.3,1.35,.5,1)}.left .ws>s,.right .ws>s{translate:0 calc(var(--i)*var(--pt))}
++.w-linked>s,.w-icons>s{border-radius:50%;background:var(--p);z-index:1}.w-linked button b,.w-icons button b{z-index:2}.w-linked .has::before,.w-icons .has::before{content:'';position:absolute;inset:0;background:var(--s3);border-radius:var(--cs)}.w-linked .next::before,.w-icons .next::before{border-radius:var(--cs) 0 0 var(--cs)}.w-linked .next+.has::before,.w-icons .next+.has::before{border-radius:0 var(--cs) var(--cs) 0}.w-linked .next+.next::before,.w-icons .next+.next::before{border-radius:0}
++.left .w-linked .next::before,.right .w-linked .next::before,.left .w-icons .next::before,.right .w-icons .next::before{border-radius:var(--cs) var(--cs) 0 0}.left .w-linked .next+.has::before,.right .w-linked .next+.has::before,.left .w-icons .next+.has::before,.right .w-icons .next+.has::before{border-radius:0 0 var(--cs) var(--cs)}.left .w-linked .next+.next::before,.right .w-linked .next+.next::before,.left .w-icons .next+.next::before,.right .w-icons .next+.next::before{border-radius:0}
++.ws[class*=w-] .has{color:var(--tx)}.w-linked .on.on,.w-icons .on.on{color:var(--op)}.ws.w-icons b{display:grid;place-items:center;width:.34em;height:.34em;border-radius:1em;background:currentColor;font-size:.95em}.ws.w-icons .has b{width:auto;height:auto;background:none;border-radius:0}
++.ws.w-morph b{width:58%;height:58%;background:var(--s3);transition:clip-path .5s var(--e),background .3s,scale .5s var(--e)}.w-morph .has b{background:var(--dm)}.ws.w-morph .on b{background:var(--p);scale:1.6;animation:spin 14s linear infinite}
++.ws.w-trace{--pt:calc(var(--cs)*1.15)}.w-trace::before{content:'';position:absolute;left:calc(var(--pt)/2);right:calc(var(--pt)/2);top:calc(50% - 1.500px);height:3px;border-radius:3px;background:var(--s3)}.left .w-trace::before,.right .w-trace::before{top:calc(var(--pt)/2);bottom:calc(var(--pt)/2);left:calc(50% - 1.500px);right:auto;width:3px;height:auto}
++.w-trace>s{z-index:2;width:calc(var(--cs)*.62);height:calc(var(--cs)*.62);margin:calc(var(--cs)*.19) calc((var(--pt) - var(--cs)*.62)/2);border-radius:50%;border:.2rem solid var(--p);background:var(--bg);box-shadow:0 0 .8rem color-mix(in srgb,var(--p) 55%,transparent)}.left .w-trace>s,.right .w-trace>s{margin:calc((var(--pt) - var(--cs)*.62)/2) calc(var(--cs)*.19)}.ws.w-trace b{width:.55em;height:.55em;border-radius:50%;background:var(--s3)}.w-trace .has b{background:var(--dm)}
++.ws.w-bars{--pt:calc(var(--cs)*.62)}.ws.w-bars b{width:.3em;height:45%;border-radius:1em;background:var(--s3);transition:height .35s var(--e),width .35s var(--e),background .3s}.left .w-bars b,.right .w-bars b{height:.3em!important;width:45%}.w-bars .has b{background:var(--dm)}.ws.w-bars .on b{height:100%;width:.42em;background:var(--p)}.left .ws.w-bars .on b,.right .ws.w-bars .on b{width:100%}
++.w-pac svg{width:82%;height:82%;grid-area:1/1;transition:scale .3s,opacity .2s}.w-pac path{fill:color-mix(in srgb,var(--dm) 45%,var(--s3));transition:fill .3s}.w-pac .has path{fill:var(--t)}.w-pac .ey{fill:#fff}.w-pac .pu{fill:#16181d}.ws.w-pac b{grid-area:1/1;width:72%;aspect-ratio:1;border-radius:50%;background:var(--p);scale:0;transition:scale .35s var(--e)}.w-pac .on svg{scale:.3;opacity:0}.ws.w-pac .on b{scale:1;animation:chomp .5s ease-in-out infinite alternate}.w-pac:not(.back) .on b{rotate:180deg}
++@property --mo{syntax:'<angle>';inherits:false;initial-value:32deg}@keyframes chomp{from{--mo:4deg}to{--mo:38deg}}.w-pac .on b{mask:conic-gradient(from 90deg,transparent var(--mo),#000 0 calc(360deg - var(--mo)),transparent 0)}
++.ws.w-tabs{--cs:calc(var(--bar)*.7);--pt:clamp(4.5rem,9vw,10rem)}.ws.w-tabs button{margin-left:-.7rem;clip-path:polygon(0 0,calc(100% - .9rem) 0,100% 100%,.9rem 100%);background:var(--s2);padding:0 1.1rem;text-transform:uppercase;font-size:.86em;letter-spacing:.04em}.ws.w-tabs button:nth-child(1){margin:0}.ws.w-tabs b{font-weight:500;max-width:100%}.ws.w-tabs .has{background:var(--s3)}.ws.w-tabs .on.on{background:var(--p);color:var(--op)}
++
++/* Bar blocks */
++.duo{display:grid;line-height:1.12;text-align:left}.duo small,.duo b{font-size:.82em}.duo small{color:var(--dm)}.duo b{font-weight:700}.lbl.duo{max-width:10rem}.duo .ell{display:block}.hh{font-size:1.7em;color:var(--p)}.left .duo,.right .duo{text-align:center}
++.pt{width:.28rem;height:.28rem;border-radius:1rem;background:currentColor;opacity:.6}.secs{color:var(--p);font-weight:700;font-variant-numeric:tabular-nums}.factb{gap:1.3rem!important}.wint .duo{text-align:right}.wint .duo>*{font-size:.84em;color:inherit}
++.cov{width:calc(var(--bar)*.64);height:calc(var(--bar)*.64);border-radius:calc(var(--r)*.4);flex:none}
++.dial{position:relative;display:grid;place-items:center;width:calc(var(--bar)*.56);height:calc(var(--bar)*.56);flex:none}.dial svg:first-child{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--s3);stroke-width:4}.dial .v{stroke:var(--p);stroke-linecap:round;transition:stroke-dasharray .6s}.dial svg.i{width:46%;height:46%}.dial.full circle:first-child{fill:var(--s3)}.nn{min-width:1.3em;font-variant-numeric:tabular-nums}
++.mini.wide{width:6rem}.mdots{display:grid;grid-template-columns:repeat(16,.26rem);gap:.2rem}.left .mdots,.right .mdots{grid-template-columns:repeat(4,.26rem)}.mdots i{height:.26rem;border-radius:1px;background:var(--s3)}.mdots .on{background:var(--p)}
++.lamp{display:inline-flex;align-items:center;gap:.45em;height:calc(var(--bar)*.66);min-width:calc(var(--bar)*.66);justify-content:center;padding:0 .7em;border-radius:min(calc(var(--r)*.6),calc(var(--bar)*.33));background:var(--s3);font-size:.9em;white-space:nowrap;transition:background .25s,color .25s}.lamp b{font-weight:600}.lamp.on{background:var(--p);color:var(--op)}button.lamp:hover{background:var(--p);color:var(--op)}.wg .lamp{height:auto;min-width:0;padding:.22em .8em;background:var(--s2)}
++.blk:has(>.lamp:only-child){padding-inline:.45rem}.left .blk .lamp,.right .blk .lamp{padding:0;width:calc(var(--bar)*.66)}.toolb{gap:.35rem!important;padding-inline:.45rem!important}.toolb .lamp{padding:0;width:calc(var(--bar)*.66)}.toolb .lamp.on{background:var(--t);color:var(--ot)}
++.cell{position:relative;display:grid;place-items:center;width:calc(var(--bar)*.95);height:calc(var(--bar)*.52);border-radius:calc(var(--bar)*.16);background:var(--s3);overflow:hidden}.cell i{position:absolute;left:0;bottom:0;width:100%;height:100%;background:var(--p);transition:width .6s,height .6s}.cell b{position:relative;font-size:.86em;color:var(--tx)}.cell .on{color:var(--op)}.left .cell,.right .cell{width:calc(var(--bar)*.52);height:calc(var(--bar)*.95)}
++.hueb{gap:.4rem!important}.hueb button{width:calc(var(--bar)*.5);height:calc(var(--bar)*.5);border-radius:calc(var(--r)*.4);transition:scale .2s}.hueb button:hover{scale:1.12}.hueb .on{box-shadow:0 0 0 2px var(--s1),0 0 0 4px var(--tx)}
++.prism{display:flex;align-items:center;gap:.6em;height:calc(var(--bar)*.68);padding:0 1em 0 .8em;border-radius:calc(var(--bar)*.34);background:linear-gradient(100deg,var(--p),var(--t));color:var(--op);max-width:16rem}.prism i{width:.62em;height:.62em;border-radius:.14em;background:currentColor;flex:none;transition:rotate .5s cubic-bezier(.3,1.5,.5,1)}.left .prism,.right .prism{padding:0;width:calc(var(--bar)*.68);justify-content:center}
++.findbx{padding:0 1.1rem;min-width:13rem;color:var(--dm);cursor:text}.findbx.blk::before{background:var(--s2);border-radius:calc(var(--bar)/2)}.top .findbx.blk::before,.bottom .findbx.blk::before{top:14%;bottom:14%}.left .findbx,.right .findbx{min-width:0;padding:.6rem 0}
++.blk:is([data-act],[data-pop]){cursor:pointer}
++
++/* Slanted picture list */
++#strip.slant{width:100vw;padding:1rem 0;background:none;border:0;box-shadow:none;backdrop-filter:none!important}#strip.slant>div{gap:.5rem;padding:1rem 8vw;align-items:center}#strip.slant button.w{width:8.5rem;transform:skewX(-14deg)}#strip.slant .on{width:27rem!important}#strip.slant .art{height:14rem;outline:0;border-radius:.7rem;background-size:auto 130%;box-shadow:0 .4rem 1.4rem rgba(0,0,0,.4)}#strip.slant .on .art{height:17rem;outline:3px solid var(--p);background-size:cover}#strip.slant p{transform:skewX(14deg);opacity:0;text-shadow:0 0 .5rem #000;color:#fff}#strip.slant :is(.on,.w:hover) p{opacity:1}
++.card .lucky{display:grid!important;place-items:center;font-size:2.6rem;background:linear-gradient(120deg,var(--p),var(--t));color:var(--op)}
++
++/* Widgets */
++.handc{position:absolute;inset:0;margin:auto;height:min(100cqh,100cqw);aspect-ratio:1}.handc>*{position:absolute;inset:0;width:100%;height:100%}.handc i{background:var(--s1)}.handc path{stroke-width:7.500}
++.lumen{position:absolute;inset:0;width:100%;height:100%}.lumen text{font:700 21px var(--head);text-anchor:middle;dominant-baseline:central;fill:var(--p);transition:opacity .9s}
++.stretch{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.stretch text{font:900 64px var(--head);text-anchor:middle;fill:var(--p2);opacity:.92}.stretch text:last-child{fill:var(--tx)}
++.secc{position:absolute;inset:0;display:grid;place-items:center;font-size:min(62cqh,19cqw);line-height:1;color:var(--p2);font-variant-numeric:tabular-nums}.secc b{font-family:var(--head);font-weight:400;letter-spacing:.06em}.secc i{font-style:normal;opacity:.7;margin:0 .06em}
++.halo{position:absolute;inset:0;display:grid;grid-template-columns:min(100cqh,46cqw) minmax(0,1fr);align-items:center;font-size:min(1.05rem,9cqh)}.hd{position:relative;height:min(100cqh,46cqw)}.hd canvas{position:absolute;inset:0}.hr{position:absolute;inset:13%;border-radius:50%;overflow:hidden;display:grid;place-items:center;animation:spin 9s linear infinite paused}.hr.go{animation-play-state:running}.hr>*{grid-area:1/1}.hr [data-a]{width:100%;height:100%;background-size:cover;background-position:center}.hr i{width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(var(--p) 24%,var(--s1) 26%)}
++.ht{padding-right:5cqw;display:grid;gap:.35em}.ht>b{font-size:1.35em}.chp{display:flex}.ht small{color:var(--dm)}.ht .row{gap:.4rem}.ht .rb{width:min(2.6rem,20cqh);height:min(2.6rem,20cqh)}
++.pn{gap:.5rem;padding:min(1rem,7cqw)}.ph{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;padding-bottom:.35rem;font-size:min(.95rem,6.4cqw);letter-spacing:.05em;--l:color-mix(in srgb,var(--p2) 55%,transparent);background:linear-gradient(var(--l) 0 0) 0 100%/100% 1px,linear-gradient(var(--l) 0 0) 0 100%/1px 6px,linear-gradient(var(--l) 0 0) 100% 100%/1px 6px;background-repeat:no-repeat}.ph b{font-weight:600;color:var(--p2)}.ph span{color:var(--dm);white-space:nowrap;font-size:.85em}
++.prs{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6.2rem,30cqw),1fr));gap:.3rem .8rem;align-content:space-evenly;overflow:hidden}.prs small,.gl small{color:var(--dm);font-size:min(.8rem,5.4cqw);letter-spacing:.04em}.prs p{display:grid;line-height:1.25}.prs b{font-weight:500;font-size:min(1.05rem,7cqw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.gl{flex:1;min-height:0;display:grid;grid-template-columns:min(5rem,30cqw) 1fr;align-items:center;gap:.6rem;line-height:1.2}.gl b{font-weight:500;font-size:min(.9rem,5.6cqw)}.gl div{display:grid}.gl canvas{width:100%;height:100%;min-height:0;border-block:1px dashed var(--s3)}
++.mgrid{flex:1;display:grid;grid-template-columns:repeat(28,1fr);gap:min(.22rem,1.500cqw);align-content:space-evenly}.mgrid i{aspect-ratio:1;max-height:.55rem;background:var(--s3)}.mgrid .on{background:var(--p2)}
++.kb{position:absolute;inset:0;padding:min(1rem,4cqh);display:grid;gap:min(.45rem,1.800cqh);font-size:min(1.15rem,6.5cqh,2.3cqw)}.kb>div{display:flex;gap:min(.45rem,1.800cqh)}.kb button{border-radius:calc(var(--r)*.4);background:var(--s2);font-weight:500;transition:background .12s,color .12s,scale .12s;overflow:hidden}.kb button:hover{background:var(--s3)}.kb button.on{background:var(--p2);color:var(--in);scale:.94}
++.k-lines button{background:none!important;color:var(--p2);font-size:1.12em}.k-lines button[data-c=Space],.k-lines button[data-c=Enter]{border:1.500px solid color-mix(in srgb,var(--p2) 60%,transparent)}.k-lines button:hover{background:var(--s2)!important}.k-lines button.on{background:var(--p2)!important}
++.shl{position:absolute;inset:0;display:grid;grid-template-rows:2.3rem minmax(0,1fr);border:1.500px solid color-mix(in srgb,var(--p2) 60%,transparent);border-radius:inherit;overflow:hidden}.stabs{display:flex;border-bottom:1.500px solid color-mix(in srgb,var(--p2) 60%,transparent)}.stabs button{flex:1;text-transform:uppercase;letter-spacing:.04em;font-size:.95rem;color:var(--dm);margin-right:-.9rem;clip-path:polygon(0 0,calc(100% - 1.300rem) 0,100% 100%,1.300rem 100%)}.stabs button:first-child{clip-path:polygon(0 0,calc(100% - 1.300rem) 0,100% 100%,0 100%)}.stabs button:last-child{margin:0;clip-path:polygon(0 0,100% 0,100% 100%,1.300rem 100%)}.stabs button:hover{background:var(--s3);color:var(--tx)}.stabs [aria-selected=true]{background:var(--p2)!important;color:var(--in)!important;font-weight:600}
++.sbody{position:relative;overflow:hidden}.sbody .body{height:100%;padding-top:.8rem;font-family:"Cascadia Mono",Consolas,monospace;font-size:.95rem}.sbody [hidden]{display:none}
++.dmap{position:absolute;inset:0;padding:min(.9rem,8cqh);display:grid;grid-template-columns:repeat(5,1fr);gap:min(.6rem,2cqw)}.dmap button{position:relative;border-radius:calc(var(--r)*.5);background:var(--s2);overflow:hidden;transition:background .2s}.dmap button:hover{background:var(--s3)}.dmap .on{box-shadow:inset 0 0 0 2px var(--p2)}.dmap b{position:absolute;left:.5rem;top:.2rem;font-weight:500;color:var(--dm);z-index:1}.dmap span{position:absolute;inset:.4rem}.dmap i{position:absolute;display:grid;place-items:center;border:2px solid var(--s2);border-radius:calc(var(--r)*.35);background:var(--s3);color:var(--p2)}
++.sess{position:absolute;inset:0;padding:min(.8rem,8cqh);display:grid;grid-template-columns:repeat(5,1fr);gap:min(.6rem,2.500cqw)}.sess.s-grid{grid-template-columns:repeat(3,1fr)}.sess button{display:grid;place-content:center;justify-items:center;gap:.35rem;border-radius:calc(var(--r)*.6);background:var(--s2);font-size:min(.92rem,6cqw);transition:background .2s,color .2s,border-radius .3s var(--e)}.sess button svg{font-size:1.45em}.sess span{max-width:100%}.sess button:hover{background:var(--p2);color:var(--in);border-radius:3rem}.s-row span{display:none}
++.qt{position:absolute;inset:0;padding:min(1rem,6cqw);display:grid;grid-template-columns:1fr 1fr;gap:min(.6rem,3cqw)}.qt button{display:flex;align-items:center;gap:.7rem;padding:0 .55rem;border-radius:calc(var(--r)*1.200);background:var(--s2);text-align:left;transition:background .25s,color .25s,border-radius .35s var(--e)}.qt i{display:grid;place-items:center;height:min(2.7rem,18cqh);aspect-ratio:1;border-radius:calc(var(--r)*.8);background:var(--s3);flex:none}.qt span{display:grid;line-height:1.2}.qt b{font-weight:600}.qt small{color:var(--dm);font-size:.85em}.qt .on{border-radius:calc(var(--r)*.7);background:color-mix(in srgb,var(--p2) 24%,var(--s2))}.qt .on i{background:var(--p2);color:var(--in)}
++.thick{position:absolute;inset:0;padding:min(1rem,8cqh);display:grid;gap:min(.7rem,6cqh)}.thick .row{position:relative}.thick svg{position:absolute;left:1rem;z-index:1;color:var(--in);pointer-events:none}.thick input{height:100%}.thick input::-webkit-slider-runnable-track{height:min(3rem,34cqh);border-radius:calc(var(--r)*.7);background:linear-gradient(90deg,var(--p2) max(3.200rem,var(--v,50%)),var(--s3) 0)}.thick input::-webkit-slider-thumb{height:min(3.6rem,42cqh);margin-top:max(-.3rem,-4cqh)}
++
++/* Lock screens */
++.v-control{background:color-mix(in srgb,var(--s1) 93%,transparent)}.v-control .in{padding:0}.v-toolbar{background:color-mix(in srgb,var(--s1) 34%,transparent);backdrop-filter:blur(20px)}.lk .ltool{left:0;right:0;bottom:6cqh;display:flex;justify-content:center;gap:.7em}.ltool .tb{display:flex;align-items:center;gap:.7em;height:4em;padding:0 1.4em;border-radius:2em;background:var(--s1)}.ltool .mid{padding-right:.5em;gap:7em}.ltool .mid i{display:grid;place-items:center;width:3em;height:3em;border-radius:50%;background:var(--p);color:var(--op)}
