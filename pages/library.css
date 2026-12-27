@@ -1,7 +1,7 @@
 /* The library. Parts are drawn by the desktop's own styles, inside .stage. */
 body{display:grid;grid-template-columns:12.5rem minmax(0,1fr) clamp(20rem,25vw,29rem);gap:0 clamp(1.2rem,2.2vw,2.6rem);padding:0 clamp(1rem,1.8vw,2rem);align-items:start}
 .left,.you{position:sticky;top:0;height:100vh;padding-block:1.4rem;display:flex;flex-direction:column}
-.brand{font-weight:600;font-size:1.25rem;line-height:1.1;padding:.35rem .8rem 1.3rem}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:600;font-size:1.25rem;line-height:1.1;padding:.35rem .8rem 1.3rem}
 #rail{display:grid;gap:.1rem;overflow:auto;scrollbar-width:none}#rail a{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;padding:.5rem .8rem;border-radius:.7rem;color:var(--dm);transition:background .2s,color .2s}#rail a:hover{color:var(--tx)}#rail a[aria-current]{background:var(--s3);color:var(--tx);font-weight:600}#rail small{font-size:.9rem;font-weight:400;color:var(--dm);font-variant-numeric:tabular-nums}
 .mainc{padding:1.4rem 0 6rem}.mainc>input{width:100%;min-height:3.1rem;padding:0 1.1rem;border:0;border-radius:.8rem;background:var(--s2)}.mainc>input::placeholder{color:var(--dm);opacity:1}
 .t{font-size:clamp(2rem,3.1vw,3.2rem);letter-spacing:-.02em;margin:1.7rem 0 .2rem}.phead1 p{font-size:1.1875rem}
