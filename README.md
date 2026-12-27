@@ -91,6 +91,7 @@ You need [Node.js](https://nodejs.org). There is nothing to install.
 | Setup codes and the safety check | `node --test test/setup.mjs` |
 | The setup page, in real Chrome | `node test/page.mjs` |
 | The library, in real Chrome | `node test/library.mjs` |
+| Pasting, trying and keeping setups, in real Chrome | `node test/paste.mjs`. It needs no `serve.mjs` |
 
 </details>
 
@@ -125,7 +126,7 @@ flowchart LR
 | --- | --- |
 | `pages/` | The site. `catalog.js` lists the parts, `data.js` keeps setups and saves |
 | `desktop/` | The Selmora desktop the site runs, with the new parts in `engine/more.js` |
-| `setups/` | Descriptions of the built-in setups |
+| `setups/` | `built-in.json` describes the built-in setups. `material.mjs` holds eight setups after [unix.s's Material 3 video](https://www.youtube.com/watch?v=fcK0vem1RtI) and [end4-pC](https://github.com/pctrade/end4-pC). Only the look is shared, not the code |
 | `free/` | 17 free wallpapers and `draw.py`, the script that draws them |
 | `logo/` | The logo, for dark and light backgrounds, and the mark alone |
 | `test/` | The tests |

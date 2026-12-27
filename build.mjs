@@ -14,8 +14,9 @@ fs.writeFileSync(path.join(out,'try.html'),fs.readFileSync(path.join(desk,'deskt
 // The seven built-in layouts are the first setups. They are read from the desktop itself, so there is one copy.
 const stub={document:{getElementById:()=>null,documentElement:{},body:{}},matchMedia:()=>({matches:false}),addEventListener(){},localStorage:{},innerWidth:1600,innerHeight:900,console};
 vm.createContext(stub);vm.runInContext(fs.readFileSync(path.join(desk,'engine/core.js'),'utf8')+'\n;globalThis.got=Object.entries(LAYOUTS).map(([k,l])=>({id:k,name:l.n,open:l.open||[],s:pre(k)}))',stub);
+const material=(await import('./setups/material.mjs')).default,base=vm.runInContext('clone(BASE)',stub);
 const notes=JSON.parse(fs.readFileSync(path.join(here,'setups/built-in.json'),'utf8'));
 const looks=fs.existsSync(path.join(out,'looks.json'))?JSON.parse(fs.readFileSync(path.join(out,'looks.json'),'utf8')):{};
-const list=JSON.parse(JSON.stringify(stub.got)).map(x=>({...x,by:'Selmora',...notes[x.id],pal:looks[x.id]}));
+const list=[...JSON.parse(JSON.stringify(stub.got)),...material.map(x=>({open:[],...x,s:{...base,...x.s}}))].map(x=>({...x,by:'Selmora',...notes[x.id],pal:looks[x.id]}));
 fs.writeFileSync(path.join(out,'setups.js'),'const SETUPS='+JSON.stringify(list).replace(/</g,'\\u003c')+';\n');
 console.log(list.length+' setups in '+out);
