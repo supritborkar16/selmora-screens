@@ -50,15 +50,31 @@ const LAYOUTS={
 const pre=k=>({...clone(BASE),...clone((LAYOUTS[k]||LAYOUTS.blossom).s)});
 let S=pre('blossom'),hist=[],fut=[],lastK='',lastT=0;
 const store={get(k){try{return JSON.parse(localStorage.getItem('usbkit-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('usbkit-'+k,JSON.stringify(v))}catch{}}};
+// Everything a setting may be. A new choice or a wider slider in shell.js must be added here too.
+const CHOICES={trans:['circle','wipe','slant','curtain','rise','zoom','fade'],fx:['none','petals','snow','rain','fireflies','stars','leaves','bubbles','embers','dust'],
+ src:['wall','custom'],style:['soft','vivid','deep','duo','mono'],mode:['dark','light','auto'],icons:['mono','colour','shape','plain'],
+ barStyle:['pills','join','float','full','slant','notch','under','outline','bare'],wsStyle:['dots','numbers'],tile:['dwindle','main','columns','grid','stack','float'],
+ ease:['smooth','spring','bounce','snappy','none'],open:['pop','rise','fade'],slide:['vertical','horizontal'],lPos:['top','center','bottom'],panel:['left','right']};
+const RANGES={radius:[0,44],gap:[0,40],border:[0,6],solid:[20,100],glass:[0,40],scale:[70,150],blur:[0,40],dim:[0,80],depth:[0,4],rotate:[0,60],pick:[0,5],barSize:[24,72],barGap:[0,24],fade:[40,100],speed:[30,250],idle:[0,30]};
+const GRID=[48,27],MAX={widgets:40,blocks:20,text:20000,font:200,name:60};
+const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k),within=(n,a,b)=>Math.min(b,Math.max(a,n));
 // Only takes over what it knows, so a broken or strange file can do no harm.
 function clean(o){
   const n=clone(BASE);if(!o||typeof o!=='object')return n;
-  for(const k in BASE)if(k in o&&typeof o[k]===typeof BASE[k]&&Array.isArray(o[k])===Array.isArray(BASE[k]))n[k]=clone(o[k]);
-  for(const e of['top','bottom','left','right'])n.bars[e]=[0,1,2].map(i=>(o.bars?.[e]?.[i]||(o.bars?[]:BASE.bars[e][i])).filter?.(b=>typeof BL!=='undefined'&&BL[b])||[]);
-  n.widgets=n.widgets.filter(x=>x&&WG[x.t]&&[x.x,x.y,x.w,x.h].every(Number.isFinite)).map(x=>({...x,id:String(x.id).replace(/\W/g,'')||'w'+Math.random().toString(36).slice(2),v:WG[x.t].vs.includes(x.v)?x.v:WG[x.t].vs[0],tone:TONES.includes(x.tone)?x.tone:'surface'}));
-  n.pins=n.pins.filter(p=>APPS[p]);n.panelW=n.panelW.filter(p=>WG[p]);n.eq=BASE.eq.map((_,i)=>+n.eq[i]||0);
-  n.keys={...BASE.keys,...Object.fromEntries(Object.entries(n.keys).filter(([k,v])=>k in BASE.keys&&typeof v==='string'))};
-  if(!/^#[0-9a-f]{6}$/i.test(n.seed))n.seed=BASE.seed;if(!SHAPES[n.shape])n.shape='cookie';if(!SHAPES[n.lockShape])n.lockShape='cookie';if(!LK[n.lock])n.lock='veil';if(!WALL(n.wall))n.wall='w16';return n}
+  for(const k in BASE){const v=has(o,k)?o[k]:undefined;if(v&&typeof v==='object'?typeof BASE[k]==='object'&&Array.isArray(v)===Array.isArray(BASE[k]):v!==null&&typeof v===typeof BASE[k])n[k]=v}
+  for(const k in CHOICES)if(!CHOICES[k].includes(n[k]))n[k]=BASE[k];
+  for(const k in RANGES)n[k]=Number.isFinite(n[k])?within(n[k],...RANGES[k]):BASE[k];n.pick=Math.round(n.pick);
+  const bars=n.bars,ids=new Set();n.bars={};
+  for(const e of['top','bottom','left','right'])n.bars[e]=[0,1,2].map(i=>{const z=has(bars,e)?bars[e]?.[i]:0;return Array.isArray(z)?z.filter(b=>has(BL,b)).slice(0,MAX.blocks):[]});
+  n.widgets=n.widgets.filter(x=>x&&has(WG,x.t)&&[x.x,x.y,x.w,x.h].every(Number.isFinite)).slice(0,MAX.widgets).map(x=>{
+    let id=String(x.id).replace(/\W/g,'').slice(0,40);if(!id||id in{}||ids.has(id))id='w'+Math.random().toString(36).slice(2);ids.add(id);
+    const ww=within(x.w,3,GRID[0]),h=within(x.h,2,GRID[1]),r={id,t:x.t,v:WG[x.t].vs.includes(x.v)?x.v:WG[x.t].vs[0],x:within(x.x,0,GRID[0]-ww),y:within(x.y,0,GRID[1]-h),w:ww,h,tone:TONES.includes(x.tone)?x.tone:'surface'};
+    if(typeof x.text==='string')r.text=x.text.slice(0,MAX.text);if(typeof x.pic==='string'&&/^\w{1,40}$/.test(x.pic))r.pic=x.pic;return r});
+  n.pins=[...new Set(n.pins)].filter(p=>has(APPS,p));n.panelW=[...new Set(n.panelW)].filter(p=>has(WG,p));n.eq=BASE.eq.map((_,i)=>Number.isFinite(n.eq[i])?within(n.eq[i],-12,12):0);
+  // A shortcut is one key, with Ctrl, Alt or Shift before it.
+  const keys=n.keys;n.keys={};for(const k in BASE.keys)n.keys[k]=has(keys,k)&&typeof keys[k]==='string'&&/^(ctrl\+)?(alt\+)?(shift\+)?( |[^\s+]|[A-Z][A-Za-z0-9]{1,19})$/u.test(keys[k])?keys[k]:BASE.keys[k];
+  for(const k of['font','head'])if(!n[k].trim()||n[k].length>MAX.font||/[;{}()<>\\\n]/.test(n[k]))n[k]=BASE[k];n.name=n.name.slice(0,MAX.name);
+  if(!/^#[0-9a-f]{6}$/i.test(n.seed))n.seed=BASE.seed;if(!has(SHAPES,n.shape))n.shape='cookie';if(!has(SHAPES,n.lockShape))n.lockShape='cookie';if(!has(LK,n.lock))n.lock='veil';if(!WALL(n.wall))n.wall='w16';return clone(n)}
 const TONES=['surface','accent','second','clear'];
 function set(p,{log=true}={}){
   const k=Object.keys(p).join(),t=performance.now();

@@ -1,18 +1,56 @@
-diff -ruN --strip-trailing-cr a/desktop.html b/desktop.html
---- a/desktop.html	2026-12-27 16:04:02.000000000 +0530
-+++ b/desktop.html	2026-12-27 19:12:19.299774900 +0530
+diff -ruN --strip-trailing-cr -x walls.js a/desktop.html b/desktop.html
+--- a/desktop.html	2026-12-27 20:04:33.536895700 +0530
++++ b/desktop.html	2026-12-27 20:04:33.728113300 +0530
 @@ -21,6 +21,6 @@
  <div id="lock"></div>
  <div id="warm" style="position:fixed;inset:0;background:#ff7a10;opacity:0;pointer-events:none;z-index:90;transition:opacity .4s"></div>
  <div id="shade" style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:91"></div>
 -<script src="engine/walls.js"></script><script src="engine/core.js"></script><script src="engine/parts.js"></script><script src="engine/shell.js"></script>
-+<script src="engine/walls.js"></script><script src="engine/core.js"></script><script src="engine/parts.js"></script><script src="engine/more.js"></script><script src="engine/shell.js"></script>
++<script src="engine/walls.js"></script><script src="engine/core.js"></script><script src="engine/parts.js"></script><script src="engine/more.js"></script><script src="engine/setup.js"></script><script src="engine/shell.js"></script>
  </body>
  </html>
-diff -ruN --strip-trailing-cr a/engine/core.js b/engine/core.js
---- a/engine/core.js	2026-12-27 16:04:02.000000000 +0530
-+++ b/engine/core.js	2026-12-27 19:12:19.291787700 +0530
-@@ -111,7 +111,7 @@
+diff -ruN --strip-trailing-cr -x walls.js a/engine/core.js b/engine/core.js
+--- a/engine/core.js	2026-12-27 20:04:33.526946500 +0530
++++ b/engine/core.js	2026-12-27 20:04:33.706175000 +0530
+@@ -50,15 +50,31 @@
+ const pre=k=>({...clone(BASE),...clone((LAYOUTS[k]||LAYOUTS.blossom).s)});
+ let S=pre('blossom'),hist=[],fut=[],lastK='',lastT=0;
+ const store={get(k){try{return JSON.parse(localStorage.getItem('usbkit-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('usbkit-'+k,JSON.stringify(v))}catch{}}};
++// Everything a setting may be. A new choice or a wider slider in shell.js must be added here too.
++const CHOICES={trans:['circle','wipe','slant','curtain','rise','zoom','fade'],fx:['none','petals','snow','rain','fireflies','stars','leaves','bubbles','embers','dust'],
++ src:['wall','custom'],style:['soft','vivid','deep','duo','mono'],mode:['dark','light','auto'],icons:['mono','colour','shape','plain'],
++ barStyle:['pills','join','float','full','slant','notch','under','outline','bare'],wsStyle:['dots','numbers'],tile:['dwindle','main','columns','grid','stack','float'],
++ ease:['smooth','spring','bounce','snappy','none'],open:['pop','rise','fade'],slide:['vertical','horizontal'],lPos:['top','center','bottom'],panel:['left','right']};
++const RANGES={radius:[0,44],gap:[0,40],border:[0,6],solid:[20,100],glass:[0,40],scale:[70,150],blur:[0,40],dim:[0,80],depth:[0,4],rotate:[0,60],pick:[0,5],barSize:[24,72],barGap:[0,24],fade:[40,100],speed:[30,250],idle:[0,30]};
++const GRID=[48,27],MAX={widgets:40,blocks:20,text:20000,font:200,name:60};
++const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k),within=(n,a,b)=>Math.min(b,Math.max(a,n));
+ // Only takes over what it knows, so a broken or strange file can do no harm.
+ function clean(o){
+   const n=clone(BASE);if(!o||typeof o!=='object')return n;
+-  for(const k in BASE)if(k in o&&typeof o[k]===typeof BASE[k]&&Array.isArray(o[k])===Array.isArray(BASE[k]))n[k]=clone(o[k]);
+-  for(const e of['top','bottom','left','right'])n.bars[e]=[0,1,2].map(i=>(o.bars?.[e]?.[i]||(o.bars?[]:BASE.bars[e][i])).filter?.(b=>typeof BL!=='undefined'&&BL[b])||[]);
+-  n.widgets=n.widgets.filter(x=>x&&WG[x.t]&&[x.x,x.y,x.w,x.h].every(Number.isFinite)).map(x=>({...x,id:String(x.id).replace(/\W/g,'')||'w'+Math.random().toString(36).slice(2),v:WG[x.t].vs.includes(x.v)?x.v:WG[x.t].vs[0],tone:TONES.includes(x.tone)?x.tone:'surface'}));
+-  n.pins=n.pins.filter(p=>APPS[p]);n.panelW=n.panelW.filter(p=>WG[p]);n.eq=BASE.eq.map((_,i)=>+n.eq[i]||0);
+-  n.keys={...BASE.keys,...Object.fromEntries(Object.entries(n.keys).filter(([k,v])=>k in BASE.keys&&typeof v==='string'))};
+-  if(!/^#[0-9a-f]{6}$/i.test(n.seed))n.seed=BASE.seed;if(!SHAPES[n.shape])n.shape='cookie';if(!SHAPES[n.lockShape])n.lockShape='cookie';if(!LK[n.lock])n.lock='veil';if(!WALL(n.wall))n.wall='w16';return n}
++  for(const k in BASE){const v=has(o,k)?o[k]:undefined;if(v&&typeof v==='object'?typeof BASE[k]==='object'&&Array.isArray(v)===Array.isArray(BASE[k]):v!==null&&typeof v===typeof BASE[k])n[k]=v}
++  for(const k in CHOICES)if(!CHOICES[k].includes(n[k]))n[k]=BASE[k];
++  for(const k in RANGES)n[k]=Number.isFinite(n[k])?within(n[k],...RANGES[k]):BASE[k];n.pick=Math.round(n.pick);
++  const bars=n.bars,ids=new Set();n.bars={};
++  for(const e of['top','bottom','left','right'])n.bars[e]=[0,1,2].map(i=>{const z=has(bars,e)?bars[e]?.[i]:0;return Array.isArray(z)?z.filter(b=>has(BL,b)).slice(0,MAX.blocks):[]});
++  n.widgets=n.widgets.filter(x=>x&&has(WG,x.t)&&[x.x,x.y,x.w,x.h].every(Number.isFinite)).slice(0,MAX.widgets).map(x=>{
++    let id=String(x.id).replace(/\W/g,'').slice(0,40);if(!id||id in{}||ids.has(id))id='w'+Math.random().toString(36).slice(2);ids.add(id);
++    const ww=within(x.w,3,GRID[0]),h=within(x.h,2,GRID[1]),r={id,t:x.t,v:WG[x.t].vs.includes(x.v)?x.v:WG[x.t].vs[0],x:within(x.x,0,GRID[0]-ww),y:within(x.y,0,GRID[1]-h),w:ww,h,tone:TONES.includes(x.tone)?x.tone:'surface'};
++    if(typeof x.text==='string')r.text=x.text.slice(0,MAX.text);if(typeof x.pic==='string'&&/^\w{1,40}$/.test(x.pic))r.pic=x.pic;return r});
++  n.pins=[...new Set(n.pins)].filter(p=>has(APPS,p));n.panelW=[...new Set(n.panelW)].filter(p=>has(WG,p));n.eq=BASE.eq.map((_,i)=>Number.isFinite(n.eq[i])?within(n.eq[i],-12,12):0);
++  // A shortcut is one key, with Ctrl, Alt or Shift before it.
++  const keys=n.keys;n.keys={};for(const k in BASE.keys)n.keys[k]=has(keys,k)&&typeof keys[k]==='string'&&/^(ctrl\+)?(alt\+)?(shift\+)?( |[^\s+]|[A-Z][A-Za-z0-9]{1,19})$/u.test(keys[k])?keys[k]:BASE.keys[k];
++  for(const k of['font','head'])if(!n[k].trim()||n[k].length>MAX.font||/[;{}()<>\\\n]/.test(n[k]))n[k]=BASE[k];n.name=n.name.slice(0,MAX.name);
++  if(!/^#[0-9a-f]{6}$/i.test(n.seed))n.seed=BASE.seed;if(!has(SHAPES,n.shape))n.shape='cookie';if(!has(SHAPES,n.lockShape))n.lockShape='cookie';if(!has(LK,n.lock))n.lock='veil';if(!WALL(n.wall))n.wall='w16';return clone(n)}
+ const TONES=['surface','accent','second','clear'];
+ function set(p,{log=true}={}){
+   const k=Object.keys(p).join(),t=performance.now();
+@@ -111,7 +127,7 @@
  function glide(){mx+=(tx-mx)*.07;my+=(ty-my)*.07;layer();if(Math.abs(tx-mx)+Math.abs(ty-my)>.003)requestAnimationFrame(glide);else run=false}
  addEventListener('pointermove',e=>{if(!S.depth||still)return;tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;if(!run){run=true;requestAnimationFrame(glide)}});
  let fxNow='';
@@ -21,9 +59,9 @@ diff -ruN --strip-trailing-cr a/engine/core.js b/engine/core.js
    f.innerHTML=Array.from({length:n},()=>{const d=r(9,20);return`<i style="left:${r(0,104)}%;--y:${r(0,60)}%;--d:${d}s;--w:-${r(0,d)}s;--k:${r(.45,1.25)}"></i>`}).join('')}
  
  // ---------- Apply
-diff -ruN --strip-trailing-cr a/engine/more.js b/engine/more.js
+diff -ruN --strip-trailing-cr -x walls.js a/engine/more.js b/engine/more.js
 --- a/engine/more.js	1970-01-01 05:30:00.000000000 +0530
-+++ b/engine/more.js	2026-12-27 19:12:19.296259200 +0530
++++ b/engine/more.js	2026-12-27 20:04:33.713917700 +0530
 @@ -0,0 +1,63 @@
 +// More parts for the desktop: clock faces, widgets, bar blocks and lock screens. Loaded after parts.js.
 +'use strict';
@@ -88,10 +126,10 @@ diff -ruN --strip-trailing-cr a/engine/more.js b/engine/more.js
 + orbit:{n:'Orbit',mk(e){e.innerHTML=`<div data-f style="right:9cqw;top:50%;width:70cqh;height:70cqh;transform:translateY(-50%);container-type:size"></div><div style="left:8cqw;bottom:11cqh"><p data-d style="font-size:1.8em"></p>${who()}</div>`;FACES.orbit(e.querySelector('[data-f]'))}},
 + poster:{n:'Poster',mk(e){e.innerHTML=`<div data-f style="left:5cqw;top:7cqh;width:42cqw;height:86cqh;container-type:size"></div><div class="art" style="right:0;top:0;width:46cqw;height:100cqh;${bg(S.wall)}"></div><p data-d style="left:6cqw;bottom:4cqh;font-size:1.5em"></p>`;FACES.tower(e.querySelector('[data-f]'))}},
 +});
-diff -ruN --strip-trailing-cr a/engine/setup.js b/engine/setup.js
+diff -ruN --strip-trailing-cr -x walls.js a/engine/setup.js b/engine/setup.js
 --- a/engine/setup.js	1970-01-01 05:30:00.000000000 +0530
-+++ b/engine/setup.js	2026-12-27 19:12:19.295258800 +0530
-@@ -0,0 +1,9 @@
++++ b/engine/setup.js	2026-12-27 20:04:33.722557300 +0530
+@@ -0,0 +1,24 @@
 +// A setup code: the look of a desktop as text that can be copied. It never holds anything personal.
 +'use strict';
 +const PRIVATE=['name','css','pins','eq','idle','rotate'];
@@ -101,9 +139,24 @@ diff -ruN --strip-trailing-cr a/engine/setup.js b/engine/setup.js
 +async function pack(s,about={}){
 +  const z=new Blob([JSON.stringify({v:1,...about,s:share(s)})]).stream().pipeThrough(new CompressionStream('deflate-raw')),b=new Uint8Array(await new Response(z).arrayBuffer());
 +  return'selmora1.'+btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-diff -ruN --strip-trailing-cr a/engine/shell.js b/engine/shell.js
---- a/engine/shell.js	2026-12-27 16:04:02.000000000 +0530
-+++ b/engine/shell.js	2026-12-27 19:12:19.292798100 +0530
++// Reads a setup code. Codes come from strangers, so sizes are limited first and clean() decides what gets through.
++// It gives back only the shared part: set() it over your own settings and your name, notes, dock apps, sound and CSS stay.
++const LIMIT={code:2e4,open:2e5};
++const line=(v,n)=>typeof v==='string'?[...v.replace(/[\p{C}\p{Zl}\p{Zp}]/gu,'').trim()].slice(0,n).join(''):'';
++async function unpack(text){
++  const t=typeof text==='string'&&text.length<=LIMIT.code*2?text.replace(/\s/g,''):'',bad='That is not a setup code.';
++  if(typeof text==='string'&&text.length>LIMIT.code*2||t.length>LIMIT.code)throw Error('That setup code is too long.');
++  const m=t.match(/^selmora(\d+)\.([\w-]+)$/);if(!m)throw Error(bad);if(m[1]!=='1')throw Error('This setup was made with a newer Selmora.');
++  let o;try{const r=new Blob([Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),d=new TextDecoder();let s='',n=0;
++    // Counted while it unpacks, so a tiny code cannot grow into something huge.
++    for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>LIMIT.open){r.cancel().catch(()=>{});throw 0}s+=d.decode(value,{stream:true})}
++    o=JSON.parse(s+d.decode())}catch{throw Error('This setup code is damaged. Copy it again.')}
++  if(!o||typeof o!=='object'||!o.s||typeof o.s!=='object'||Array.isArray(o.s))throw Error(bad);
++  // wall is the picture it was made with. s.wall differs when this PC does not have that picture.
++  return{name:line(o.name,40),by:line(o.by,40),open:(Array.isArray(o.open)?o.open:[]).filter(a=>has(APPS,a)).slice(0,6),wall:/^\w{1,40}$/.test(o.s.wall)?String(o.s.wall):'',s:share(clean(o.s))}}
+diff -ruN --strip-trailing-cr -x walls.js a/engine/shell.js b/engine/shell.js
+--- a/engine/shell.js	2026-12-27 20:04:33.531469900 +0530
++++ b/engine/shell.js	2026-12-27 20:04:33.709175300 +0530
 @@ -8,7 +8,7 @@
      S.bars[g].forEach((z,zi)=>{const h=el(`<div class="zone" data-g="${g}" data-z="${zi}"></div>`);b.append(h);
        z.forEach((k,i)=>{const e=el(`<div class="blk" data-b="${k}" data-i="${i}" title="${BL[k].n}"></div>`);e.style.setProperty('--dl',n++*28+'ms');e.vert=g==='left'||g==='right';e.edge=g;h.append(e);owned(e,()=>BL[k].mk(e));if(e.dataset.act||e.dataset.pop||e.dataset.app){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',BL[k].n)}})})}
@@ -113,6 +166,15 @@ diff -ruN --strip-trailing-cr a/engine/shell.js b/engine/shell.js
  let popE=null;
  function pop(b,k){const was=popE?.k;closePop();if(was===k)return;const p=el('<div class="pop box" style="padding:0;height:9rem"><div class="wg" style="position:absolute;inset:0"><div style="border-radius:0;animation:none"></div></div></div>');p.k=k;popE=p;B.append(p);owned(p,()=>WG[k].mk(p.firstChild.firstChild,{v:k==='music'?'wide':'graph'}));
    const r=b.getBoundingClientRect(),w0=p.offsetWidth,h0=p.offsetHeight,g=b.edge;let x=r.left+r.width/2-w0/2,y=g==='bottom'?r.top-h0-10:r.bottom+10;if(g==='left'){x=r.right+10;y=r.top}if(g==='right'){x=r.left-w0-10;y=r.top}
+@@ -16,7 +16,7 @@
+ function closePop(){popE?.remove();popE=null}
+ 
+ // ---------- Widgets on the desktop
+-const COL=48,ROW=27,wEl={};
++const[COL,ROW]=GRID,wEl={};
+ const space=()=>{const g=S.gap;return{x:PAD.L+g,y:PAD.T+g,w:innerWidth-PAD.L-PAD.R-2*g,h:innerHeight-PAD.T-PAD.B-2*g}};
+ const rectOf=o=>{const a=space();return{x:a.x+o.x/COL*a.w,y:a.y+o.y/ROW*a.h,w:o.w/COL*a.w,h:o.h/ROW*a.h}};
+ function under(){const L=desks[cur].w.filter(w=>!w.fl||w.full||innerWidth<760).map(w=>w.r),h=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;if(B.classList.contains('side')){const w=23*rem()+S.gap*2;L.push({x:S.panel==='left'?0:innerWidth-PAD.R-w,y:0,w,h:innerHeight})}for(const o of S.widgets){const r=rectOf(o);wEl[o.id]?.e.classList.toggle('under',!B.classList.contains('edit')&&L.some(q=>h(q,r)))}}
 @@ -132,10 +132,10 @@
  const fo=o=>o.map(n=>[FONTS[n],n]);
  const PG={
@@ -126,9 +188,9 @@ diff -ruN --strip-trailing-cr a/engine/shell.js b/engine/shell.js
   windows:{n:'Windows',i:'full',rows:[seg('tile','How windows arrange',[['dwindle','Spiral'],['main','Main and side'],['columns','Columns'],['grid','Grid'],['stack','Stack'],['float','Float']]),tg('titles','Title bars'),rg('fade','Windows in the background',40,100,'%'),tg('hover','Point at a window to choose it')]},
   motion:{n:'Motion',i:'motion',rows:[seg('ease','Feeling',[['smooth','Smooth'],['spring','Springy'],['bounce','Bouncy'],['snappy','Snappy'],['none','No motion']]),rg('speed','Speed',30,250,'%','',5),seg('open','Windows open with',[['pop','Pop'],['rise','Rise'],['fade','Fade']]),seg('slide','Desktops slide',[['vertical','Up and down'],['horizontal','Sideways']])]},
   text:{n:'Text and clock',i:'font',rows:[seg('font','Text',fo(['Segoe UI','Bahnschrift','Cascadia','Georgia','Sitka','Ink Free'])),{k:'font',l:'Any font on this PC',d:'Type its name',t:'text'},seg('head','Titles and big numbers',fo(['Black','Bahnschrift','Condensed','Cascadia','Georgia','Impact','Handwriting','Gabriola'])),{k:'head',l:'Any font for titles',d:'Type its name',t:'text'},tg('h12','12-hour clock'),tg('secs','Show seconds'),{k:'name',l:'Your name',d:'For the greeting. Stays on this PC',t:'text',ph:'Name'}]},
-diff -ruN --strip-trailing-cr a/engine/style.css b/engine/style.css
---- a/engine/style.css	2026-12-27 16:04:02.000000000 +0530
-+++ b/engine/style.css	2026-12-27 19:12:19.293800200 +0530
+diff -ruN --strip-trailing-cr -x walls.js a/engine/style.css b/engine/style.css
+--- a/engine/style.css	2026-12-27 20:04:33.525946000 +0530
++++ b/engine/style.css	2026-12-27 20:04:33.719602300 +0530
 @@ -186,3 +186,34 @@
  .locked #toast{opacity:0}#toast{position:fixed;z-index:80;right:1.4rem;bottom:calc(1.4rem + var(--padB,0px));display:grid;gap:.6rem;justify-items:end}#toast div{padding:.85rem 1.4rem;max-width:26rem;animation:rise var(--m) var(--e)}
  @media(max-width:760px){.zone .nm,.zone .lbl{display:none}#over{grid-template-columns:repeat(2,42vw)}.opt{grid-template-columns:1fr;gap:.4rem}.seg,.sws{justify-content:flex-start}#launch.pic>div{grid-template-columns:1fr}#launch .art{display:none}}

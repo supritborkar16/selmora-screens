@@ -9,7 +9,7 @@ for(const f of['core.js','parts.js','more.js','shell.js','setup.js','style.css']
 {const css=fs.readFileSync(path.join(desk,'engine/style.css'),'utf8'),top=[...css.matchAll(/@property[^}]+}/g)].map(m=>m[0]).join('\n');fs.writeFileSync(path.join(out,'engine/scoped.css'),top+'\n@scope (.stage){\n'+css.replace(/@property[^}]+}/g,'').replace(/(^|[,{}/])(\s*)(\.(?:b-\w+|icons-\w+|sh|glass))(?=[\s.:])/gm,'$1$2:scope$3').replace(/([\d.])vw\b/g,'$1cqw').replace(/([\d.])vh\b/g,'$1cqh')+'\n}\n')}
 cp(path.join(desk,'engine/walls.js'),'engine/walls.js');cp(path.join(desk,'walls'),'walls');cp(path.join(here,'try.js'),'try.js');cp(path.join(here,'pages'),'.');
 const fonts=path.join(here,'fonts');for(const f of['Barlow-Regular.ttf','Barlow-Medium.ttf','Barlow-SemiBold.ttf'])if(fs.existsSync(path.join(fonts,f)))cp(path.join(fonts,f),'fonts/'+f);
-fs.writeFileSync(path.join(out,'try.html'),fs.readFileSync(path.join(desk,'desktop.html'),'utf8').replace('<script src="engine/shell.js">','<script src="engine/setup.js"></script><script src="try.js"></script><script src="engine/shell.js">'));
+fs.writeFileSync(path.join(out,'try.html'),fs.readFileSync(path.join(desk,'desktop.html'),'utf8').replace('<script src="engine/shell.js">','<script src="try.js"></script><script src="engine/shell.js">'));
 
 // The seven built-in layouts are the first setups. They are read from the desktop itself, so there is one copy.
 const stub={document:{getElementById:()=>null,documentElement:{},body:{}},matchMedia:()=>({matches:false}),addEventListener(){},localStorage:{},innerWidth:1600,innerHeight:900,console};

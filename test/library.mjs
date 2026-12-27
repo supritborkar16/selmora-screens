@@ -7,6 +7,8 @@ chrome(async({js,click,key,until,open,pic,size,cmd,sleep,ok,logs})=>{
   const half=process.argv[3];
   if(half!=='use'){
   const drawn=await js(`JSON.stringify(Object.values(CAT).flatMap(c=>c.list.map(p=>{try{part(p);return null}catch(e){return p.n+': '+e.message}})).filter(Boolean))`);ok('every part can be drawn',drawn==='[]',drawn);
+  const kept=await js(`JSON.stringify(Object.values(CAT).flatMap(c=>c.list.filter(p=>p.patch&&!same(p.patch,clean({...me,...p.patch}))).map(p=>c.n+' '+p.n)))`);ok('the safety check leaves every part as it is',kept==='[]',kept);
+  ok('a setup code opens again as the same desktop',await js(`pack(me,{name:'Mine'}).then(unpack).then(u=>u.name==='Mine'&&JSON.stringify(u.s)===JSON.stringify(share(me)))`)===true);
   const names=await js(`JSON.stringify(Object.values(CAT).flatMap(c=>{const s={};return c.list.filter(p=>s[p.n]||!(s[p.n]=1)).map(p=>c.n+' '+p.n)}))`);ok('no two parts in a section share a name',names==='[]',names);
   for(const s of['bars','widgets','colours','locks','windows','air','type','shapes','motion','search']){await js(`location.hash='${s}'`);await sleep(700);await pic(s);if(s==='bars')ok('bars have their background',await js(`getComputedStyle(document.querySelector('.s-bars .blk'),'::before').backgroundColor`)!=='rgba(0, 0, 0, 0)');if(['bars','widgets'].includes(s)){for(const n of[1,2,3]){await js(`scrollTo(0,${n*840})`);await sleep(250);await pic(s+n)}}}
   await size(390,844,true);await open('/index.html');await sleep(1500);ok('fits a phone',await js('document.documentElement.scrollWidth<=innerWidth'),await js('document.documentElement.scrollWidth'));await pic('phone');await js(`location.hash='bars'`);await sleep(800);await pic('phone-bars');

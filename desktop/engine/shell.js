@@ -16,7 +16,7 @@ function pop(b,k){const was=popE?.k;closePop();if(was===k)return;const p=el('<di
 function closePop(){popE?.remove();popE=null}
 
 // ---------- Widgets on the desktop
-const COL=48,ROW=27,wEl={};
+const[COL,ROW]=GRID,wEl={};
 const space=()=>{const g=S.gap;return{x:PAD.L+g,y:PAD.T+g,w:innerWidth-PAD.L-PAD.R-2*g,h:innerHeight-PAD.T-PAD.B-2*g}};
 const rectOf=o=>{const a=space();return{x:a.x+o.x/COL*a.w,y:a.y+o.y/ROW*a.h,w:o.w/COL*a.w,h:o.h/ROW*a.h}};
 function under(){const L=desks[cur].w.filter(w=>!w.fl||w.full||innerWidth<760).map(w=>w.r),h=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;if(B.classList.contains('side')){const w=23*rem()+S.gap*2;L.push({x:S.panel==='left'?0:innerWidth-PAD.R-w,y:0,w,h:innerHeight})}for(const o of S.widgets){const r=rectOf(o);wEl[o.id]?.e.classList.toggle('under',!B.classList.contains('edit')&&L.some(q=>h(q,r)))}}
