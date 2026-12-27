@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup, Selmora Screens</title><link rel="stylesheet" href="site.css"></head>
+<body>
+<header class="wrap top"><a href="index.html">Selmora Screens</a><a class="btn" href="index.html#setups">All setups</a></header>
+<main class="wrap" id="main">
+<div class="desk" id="desk"><img id="shot" alt=""><button class="start" id="start"><span>Click to use this desktop</span></button></div>
+<section class="acts"><div><h1 id="name"></h1><p class="dm" id="by"></p></div>
+<div class="grp"><button class="btn main" id="copy"><svg class="i" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy setup</span></button><button class="btn" id="base">Change its parts</button><button class="btn" id="file">Download</button></div>
+<div class="grp"><button class="btn" id="up"><svg class="i" viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg>Upvote</button><button class="btn" id="save" aria-pressed="false"><svg class="i fill" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg><span>Save</span></button><button class="btn" id="full">Full screen</button><button class="btn" id="again">Start again</button></div></section>
+<section class="more"><div><h2>Try its shortcuts</h2><p class="dm">Click one and watch the desktop, or press the key while you are using it.</p><div class="keys" id="keys"></div></div>
+<div><h2>What it is made of</h2><div class="pal" id="pal" role="img" aria-label="The colours of this setup"></div><dl class="facts" id="facts"></dl></div></section>
+<section class="like"><h2>Try another</h2><div class="grid" id="like"></div></section>
+</main><div id="say" role="status"></div>
+<script src="setups.js"></script><script src="util.js"></script><script src="data.js"></script><script src="engine/setup.js"></script>
+<script>
+'use strict';
+const X=Data.one(new URLSearchParams(location.search).get('id')),D=$('#desk');
+if(!X){$('#main').innerHTML='<p class="none">That setup is not here. <a href="index.html"><u>See all setups</u></a></p>'}else{
+let F=null,now=null,first='',changed=false;
+document.title=X.name+', Selmora Screens';$('#name').textContent=X.name;$('#by').textContent=`by ${X.by}. ${X.about}`;$('#shot').src=`shots/${encodeURIComponent(X.id)}.webp`;paint(X.pal);
+const small=matchMedia('(max-width:700px)').matches;
+function fit(){if(!F)return;const w=D.clientWidth,h=D.clientHeight,fs=document.fullscreenElement===D,W=fs?w:1600,H=fs?h:900;F.style.width=W+'px';F.style.height=H+'px';F.style.transform=fs?'none':`scale(${w/1600})`}
+function run(){D.classList.remove('ready','in');F?.remove();now=null;mark(false);F=document.createElement('iframe');F.title=X.name+' desktop';F.setAttribute('sandbox','allow-scripts');F.allow='fullscreen';F.src='try.html#'+encodeURIComponent(JSON.stringify({s:X.s,open:X.open}));D.prepend(F);fit()}
+function mark(v){changed=v;$('#copy span').textContent=v?'Copy my version':'Copy setup';$('#again').hidden=!v}
+const NICE={pills:'Pills',join:'Joined',float:'Floating',full:'Full width',slant:'Slanted',bare:'No background',smooth:'Smooth',spring:'Springy',bounce:'Bouncy',snappy:'Snappy',none:'None',petals:'Petals',snow:'Snow',rain:'Rain',fireflies:'Fireflies',stars:'Stars'},nice=k=>NICE[k]||k,font=s=>s.split(',')[0].replace(/"/g,'');
+function facts(s,pal){$('#pal').innerHTML=['p','t','s1','s3','tx'].map(k=>`<i style="background:${/^oklch\([\d. e-]+\)$/.test(pal[k])?pal[k]:''}"></i>`).join('');
+  $('#facts').innerHTML=[['Text',font(s.font)],['Titles',font(s.head)],['Bars',nice(s.barStyle)],['Motion',nice(s.ease)],['Falling',nice(s.fx)],['Widgets',s.widgets.length||'None'],['Mood',pal.dk?'Dark':'Light']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}
+const keyName=k=>k===' '?'Space':k.split('+').map(x=>x[0].toUpperCase()+x.slice(1)).join(' + ').replace(',','Comma');
+const SHOW=['launch','walls','edit','over','panel','mode','shuffle','layout','term','settings','lock','undo'];
+addEventListener('message',e=>{if(!F||e.source!==F.contentWindow||!e.data?.selmora)return;const m=e.data;
+  if(m.is==='focus')D.classList.toggle('in',m.on);
+  if(m.is==='ready'){D.classList.add('ready');$('#keys').innerHTML=SHOW.filter(k=>m.keys[k]&&m.names[k]).map(k=>`<button data-k="${k}"><kbd>${esc(keyName(m.keys[k]))}</kbd><span>${esc(m.names[k])}</span></button>`).join('')}
+  if(m.is==='look'){now=m.s;const j=JSON.stringify(m.s);if(!first)first=j;mark(j!==first);paint(m.pal);facts(m.s,m.pal)}});
+$('#start').onclick=()=>F?.focus();
+$('#keys').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k||!F)return;const r=D.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)D.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});F.focus({preventScroll:true});F.contentWindow.postMessage({selmora:1,act:k},'*')};
+const code=()=>pack(now||X.s,{name:changed?X.name+' remix':X.name,by:changed?'':X.by,open:X.open});
+$('#copy').onclick=async()=>{const c=await code();try{await navigator.clipboard.writeText(c);say('Copied. In Selmora, paste it in Settings, Layouts.')}catch{say('Your browser blocked copying. Use Download instead.')}};
+$('#file').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await code()],{type:'text/plain'}));a.download=X.id+(changed?'-remix':'')+'.selmora';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#base').onclick=()=>{try{localStorage.setItem('setups-mine',JSON.stringify(now||X.s));location.href='index.html'}catch{say('This browser does not allow saving.')}};
+$('#up').onclick=()=>say('Upvotes start when the site goes online.');
+const sv=on=>{$('#save').setAttribute('aria-pressed',on);$('#save span').textContent=on?'Saved':'Save'};sv(Data.saved().includes(X.id));$('#save').onclick=()=>{const on=Data.save(X.id);on===null?say('This browser does not allow saving.'):sv(on)};
+$('#again').onclick=()=>{first='';run()};$('#full').onclick=()=>D.requestFullscreen?.().then(()=>F?.focus()).catch(()=>say('Full screen is not available here.'));
+new ResizeObserver(fit).observe(D);
+const L=Data.all(),i=L.indexOf(X);$('#like').innerHTML=[1,2,3].map(n=>card(L[(i+n)%L.length])).join('');
+if(small){$('#start span').textContent='Open this on a computer to use it';$('#start').disabled=true;for(const q of['#full','#again'])$(q).hidden=true;$('.more>div').hidden=true;$('.more').style.gridTemplateColumns='1fr';facts(X.s,X.pal)}else{facts(X.s,X.pal);run()}
+}
+</script></body></html>

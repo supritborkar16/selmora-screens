@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selmora Setups</title><meta name="description" content="Desktop setups for Selmora OS that you can use in the browser and copy."><link rel="stylesheet" href="site.css"></head>
+<body>
+<header class="wrap top"><a href="index.html">Selmora Setups</a><button class="btn" id="saved" aria-pressed="false"><svg class="i fill" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg>Saved</button></header>
+<main class="wrap">
+<section class="hero"><h1>Use a desktop before you copy it.</h1>
+<div class="find" role="search"><input type="search" id="q" placeholder="Search setups" aria-label="Search setups"><button class="btn" data-f="dark" aria-pressed="false">Dark</button><button class="btn" data-f="light" aria-pressed="false">Light</button><button class="btn" data-f="minimal" aria-pressed="false">Minimal</button><button class="btn" data-f="colourful" aria-pressed="false">Colourful</button></div></section>
+<section class="grid" id="grid" aria-label="Setups" aria-live="polite"></section>
+</main><div id="say" role="status"></div>
+<script src="setups.js"></script><script src="data.js"></script>
+<script>
+'use strict';
+let f='',q='',mine=false;const G=$('#grid');
+function draw(){const s=Data.saved(),L=Data.all().filter(x=>(!f||(f==='dark'?x.pal?.dk:f==='light'?x.pal?.dk===false:x.tags.includes(f)))&&(!mine||s.includes(x.id))&&(x.name+' '+x.about+' '+x.by).toLowerCase().includes(q)),all=!f&&!q&&!mine;
+  G.innerHTML=L.map((x,i)=>card(x,all&&!i)).join('')+(all?'<div class="set yours"><h2>Your setup could be here</h2><p>Sharing opens when this site goes online. You will paste your setup from Selmora, see it live, and send it.</p></div>':L.length?'':`<p class="none dm">${mine&&!s.length?'Nothing saved yet. Open a setup and press Save.':'No setup matches that.'}</p>`)}
+$('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
+$('.find').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;f=f===b.dataset.f?'':b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));draw()};
+$('#saved').onclick=e=>{mine=!mine;e.currentTarget.setAttribute('aria-pressed',mine);draw()};
+// The page takes on the colours of the setup under the pointer.
+const first=Data.all()[0].pal,look=e=>{const a=e.target.closest?.('.set[data-id]');if(a)paint(Data.one(a.dataset.id).pal)};
+G.addEventListener('pointerover',look);G.addEventListener('focusin',look);paint(first);draw();
+addEventListener('pagereveal',e=>{const id=new URLSearchParams((navigation?.activation?.from?.url||'').split('?')[1]).get('id'),p=id&&[...document.querySelectorAll('.set[data-id]')].find(a=>a.dataset.id===id)?.querySelector('.pic');document.querySelectorAll('.pic').forEach(x=>x.style.viewTransitionName='');if(e.viewTransition&&p){paint(Data.one(id).pal);p.style.viewTransitionName='desk';e.viewTransition.finished.finally(()=>p.style.viewTransitionName='')}});
+</script></body></html>

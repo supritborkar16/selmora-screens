@@ -1,0 +1,11 @@
+# Other people's art: never publish the wallpapers, nor walls.js, which holds previews of them
+/desktop/walls/
+/desktop/engine/walls.js
+
+# The built site holds those wallpapers too
+/out/
+
+/.claude/
+node_modules/
+Thumbs.db
+desktop.ini

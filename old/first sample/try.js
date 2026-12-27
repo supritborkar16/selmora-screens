@@ -1,0 +1,19 @@
+// Runs the real desktop inside the site. Loaded after parts.js and before shell.js.
+// The setup arrives in the address after #, and nothing is saved.
+'use strict';
+{
+  let first={};try{first=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch{}
+  const mem={now:{...first.s,css:''},seen:1};
+  store.get=k=>mem[k]??null;store.set=(k,v)=>{mem[k]=v};
+  const tell=m=>parent!==window&&parent.postMessage({selmora:1,...m},'*');
+  let ready=false,last='';
+  const report=()=>{if(!ready||!pal)return;const m=JSON.stringify([S,pal]);if(m===last)return;last=m;tell({is:'look',s:share(S),pal})};
+  on('set',report);on('wall',report);
+  addEventListener('focus',()=>tell({is:'focus',on:true}));addEventListener('blur',()=>tell({is:'focus',on:false}));
+  addEventListener('message',e=>{if(e.source!==parent||!e.data?.selmora)return;
+    const a=e.data.act;if(typeof a==='string'&&Object.hasOwn(ACT,a)){closePop();ACT[a][1]()}});
+  // Wait for the desktop to unlock itself, then open the windows this setup starts with.
+  const go=setInterval(()=>{if(!B.classList.contains('locked')&&pal&&$('wall').firstChild){clearInterval(go);
+    (first.open||[]).forEach((a,i)=>setTimeout(()=>Object.hasOwn(APPS,a)&&openW(a,{auto:true,desk:0}),still?0:120+i*130));
+    setTimeout(()=>{ready=true;report();tell({is:'ready',keys:S.keys,names:Object.fromEntries(Object.entries(ACT).map(([k,v])=>[k,v[0]]))});document.documentElement.dataset.ready=1},900)}},60);
+}
