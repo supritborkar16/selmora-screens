@@ -18,10 +18,10 @@
 const X=Data.one(new URLSearchParams(location.search).get('id')),D=$('#desk');
 if(!X){$('#main').innerHTML='<p class="none">That setup is not here. <a href="index.html"><u>See all setups</u></a></p>'}else{
 let F=null,now=null,first='',changed=false;
-document.title=X.name+', Selmora Screens';$('#name').textContent=X.name;$('#by').textContent=`by ${X.by}. ${X.about}`;$('#shot').src=`shots/${encodeURIComponent(X.id)}.webp`;paint(X.pal);
+document.title=X.name+', Selmora Screens';$('#name').textContent=X.name;$('#by').textContent=`by ${X.by}. ${X.about}`;if(X.after)$('#by').append(el(`<span> After “${esc(X.after.title)}” by <a href="${esc(X.after.url)}" target="_blank" rel="noopener"><u>${esc(X.after.name)}</u></a>.</span>`));$('#shot').src=`shots/${encodeURIComponent(X.id)}.webp`;paint(X.pal);
 const small=matchMedia('(max-width:700px)').matches;
 function fit(){if(!F)return;const w=D.clientWidth,h=D.clientHeight,fs=document.fullscreenElement===D,W=fs?w:1600,H=fs?h:900;F.style.width=W+'px';F.style.height=H+'px';F.style.transform=fs?'none':`scale(${w/1600})`}
-function run(){D.classList.remove('ready','in');F?.remove();now=null;mark(false);F=document.createElement('iframe');F.title=X.name+' desktop';F.setAttribute('sandbox','allow-scripts');F.allow='fullscreen';F.src='try.html#'+encodeURIComponent(JSON.stringify({s:X.s,open:X.open}));D.prepend(F);fit()}
+function run(){D.classList.remove('ready','in');F?.remove();now=null;mark(false);F=document.createElement('iframe');F.title=X.name+' desktop';F.setAttribute('sandbox','allow-scripts allow-downloads');F.allow='fullscreen';F.src='try.html#'+encodeURIComponent(JSON.stringify({s:X.s,open:X.open}));D.prepend(F);fit()}
 function mark(v){changed=v;$('#copy span').textContent=v?'Copy my version':'Copy setup';$('#again').hidden=!v}
 const NICE={pills:'Pills',join:'Joined',float:'Floating',full:'Full width',slant:'Slanted',bare:'No background',smooth:'Smooth',spring:'Springy',bounce:'Bouncy',snappy:'Snappy',none:'None',petals:'Petals',snow:'Snow',rain:'Rain',fireflies:'Fireflies',stars:'Stars'},nice=k=>NICE[k]||k,font=s=>s.split(',')[0].replace(/"/g,'');
 function facts(s,pal){$('#pal').innerHTML=['p','t','s1','s3','tx'].map(k=>`<i style="background:${/^oklch\([\d. e-]+\)$/.test(pal[k])?pal[k]:''}"></i>`).join('');

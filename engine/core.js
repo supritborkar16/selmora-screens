@@ -75,7 +75,7 @@ function clean(o){
   const keys=n.keys;n.keys={};for(const k in BASE.keys)n.keys[k]=has(keys,k)&&typeof keys[k]==='string'&&/^(ctrl\+)?(alt\+)?(shift\+)?( |[^\s+]|[A-Z][A-Za-z0-9]{1,19})$/u.test(keys[k])?keys[k]:BASE.keys[k];
   for(const k of['font','head'])if(!n[k].trim()||n[k].length>MAX.font||/[;{}()<>\\\n]/.test(n[k]))n[k]=BASE[k];n.name=n.name.slice(0,MAX.name);
   if(!/^#[0-9a-f]{6}$/i.test(n.seed))n.seed=BASE.seed;if(!has(SHAPES,n.shape))n.shape='cookie';if(!has(SHAPES,n.lockShape))n.lockShape='cookie';if(!has(LK,n.lock))n.lock='veil';if(!WALL(n.wall))n.wall='w16';return clone(n)}
-const TONES=['surface','accent','second','clear'];
+const TONES=['surface','tonal','accent','second','clear'];
 function set(p,{log=true}={}){
   const k=Object.keys(p).join(),t=performance.now();
   if(log){if(k!==lastK||t-lastT>700){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()}fut=[];lastK=k;lastT=t}
