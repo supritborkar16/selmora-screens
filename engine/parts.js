@@ -16,7 +16,7 @@ const time=()=>{const[h,m,s]=hm();return h+':'+m+(S.secs?':'+s:'')},date=(o)=>ne
 const hello=()=>{const h=new Date().getHours();return(h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(S.name?', '+S.name:'')};
 
 // ---------- Music. Add your own songs and the player, equalizer and moving bars become real.
-const M={i:2,on:true,pos:71,list:[['Night bus','Example artist',192,'w24'],['Paper lanterns','Example artist',168,'w20'],['Platform 4','Example artist',245,'cyborg'],['Rain on tin','Example artist',217,'w7'],['Long way home','Example artist',301,'w6'],['Static bloom','Example artist',179,'w16']],au:null,an:null,eq:null,vol:60};
+const M={i:2,on:true,pos:71,list:[['Night bus','Example artist',192,'w24'],['Paper lanterns','Example artist',168,'w20'],['Platform 4','Example artist',245,'umbrella'],['Rain on tin','Example artist',217,'w7'],['Long way home','Example artist',301,'w6'],['Static bloom','Example artist',179,'w16']],au:null,an:null,eq:null,vol:60};
 const song=()=>M.list[M.i],mt=s=>(s/60|0)+':'+String(s%60|0).padStart(2,'0');
 function play(i=M.i,on=true){const ch=i!==M.i;M.i=(i+M.list.length)%M.list.length;if(ch)M.pos=0;M.on=on;if(song()[4]){if(!M.au)sound();if(ch||!M.au.src)M.au.src=song()[4];on?M.au.play().catch(()=>{}):M.au.pause()}emit('music')}
 function sound(){M.au=new Audio();const c=new AudioContext(),s=c.createMediaElementSource(M.au);let n=s;M.eq=[60,230,910,3600,14000].map((f,i)=>{const q=c.createBiquadFilter();q.type=i?i>3?'highshelf':'peaking':'lowshelf';q.frequency.value=f;q.gain.value=S.eq[i];n.connect(q);n=q;return q});M.an=c.createAnalyser();M.an.fftSize=512;M.an.smoothingTimeConstant=.82;n.connect(M.an);M.an.connect(c.destination);M.au.volume=M.vol/100;M.au.onended=()=>play(M.i+1);M.au.ontimeupdate=()=>M.pos=M.au.currentTime}
@@ -48,7 +48,7 @@ const FACES={
 // ---------- Widgets
 const vols=()=>`<label class="row">${ic('vol')}<input type="range" data-s="vol" aria-label="Volume"></label><label class="row">${ic('sun')}<input type="range" min="25" data-s="bri" aria-label="Brightness"></label>`;
 const Q={wifi:true,bt:false,quiet:false,night:false,bri:100};
-function slid(e){for(const r of e.querySelectorAll('input[data-s]')){r.value=r.dataset.s==='vol'?M.vol:Q.bri;const f=()=>r.style.setProperty('--v',(r.value-(r.min||0))/(100-(r.min||0))*100+'%');f();r.oninput=()=>{f();if(r.dataset.s==='vol'){M.vol=+r.value;if(M.au)M.au.volume=M.vol/100}else{Q.bri=+r.value;$('shade').style.opacity=(100-Q.bri)/115}}}}
+function slid(e){on('vol',()=>{for(const r of e.querySelectorAll('[data-s=vol]')){r.value=M.vol;r.style.setProperty('--v',M.vol+'%')}});for(const r of e.querySelectorAll('input[data-s]')){r.value=r.dataset.s==='vol'?M.vol:Q.bri;const f=()=>r.style.setProperty('--v',(r.value-(r.min||0))/(100-(r.min||0))*100+'%');f();r.oninput=()=>{f();if(r.dataset.s==='vol'){M.vol=+r.value;if(M.au)M.au.volume=M.vol/100;emit('vol')}else{Q.bri=+r.value;$('shade').style.opacity=(100-Q.bri)/115}}}}
 const ctl='<button class="rb" data-m="-1" aria-label="Previous">'+ic('prev')+'</button><button class="rb on" data-m="0" aria-label="Play or pause"></button><button class="rb" data-m="1" aria-label="Next">'+ic('next')+'</button>';
 function music(e){const u=()=>{if(!e.isConnected&&e.ok)return;e.ok=1;const s=song();for(const n of e.querySelectorAll('[data-t]'))n.textContent=n.dataset.t==='n'?s[0]:s[1];for(const a of e.querySelectorAll('[data-a]'))a.style.cssText=bg(s[3]);for(const b of e.querySelectorAll('[data-m="0"]'))b.innerHTML=ic(M.on?'pause':'play')};on('music',u);u();every(e,()=>{for(const p of e.querySelectorAll('[data-pos]'))p.style.transform=`scaleX(${song()[2]?M.pos/song()[2]:0})`;for(const p of e.querySelectorAll('[data-time]'))p.textContent=mt(M.pos)+' / '+mt(song()[2])});e.addEventListener('click',v=>{const b=v.target.closest('[data-m]');if(b){const k=+b.dataset.m;k?play(M.i+k):play(M.i,!M.on)}})}
 const T=()=>store.get('tasks')||[['Back up the laptop',1],['Finish the physics lab report',0],['Send the form to college',0],['Clean up Downloads',0]];
@@ -92,12 +92,28 @@ const BL={
  launch:{n:'Search',i:'grid',mk:e=>{e.innerHTML=ic('grid');e.dataset.act='launch'}},
  ws:{n:'Desktops',i:'win',mk(e){e.innerHTML=`<div class="ws ${S.wsStyle==='numbers'?'num':''}">${[0,1,2,3,4].map(i=>`<button data-ws="${i}" aria-label="Desktop ${i+1}">${S.wsStyle==='numbers'?i+1:''}</button>`).join('')}</div>`;const f=()=>e.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.classList.toggle('has',desks[i].w.length>0)});on('ws',f);f()}},
  title:{n:'Window name',i:'win',mk(e){e.innerHTML=ic('win')+'<span class="lbl ell" style="max-width:13rem"></span>';const f=()=>e.lastChild.textContent=desks[cur].on?.app.n||'Desktop '+(cur+1);on('ws',f);f()}},
- dock:{n:'App dock',i:'grid',mk(e){e.style.paddingInline='.45rem';if(e.vert)e.style.padding='.45rem 0';e.innerHTML=`<div class="dock">${S.pins.map(k=>`<button data-app="${k}" title="${APPS[k].n}" aria-label="${APPS[k].n}">${appIcon(k)}</button>`).join('')}</div>`;const d=e.firstChild,f=()=>d.querySelectorAll('button').forEach(b=>b.classList.toggle('run',desks.some(x=>x.w.some(q=>q.id===b.dataset.app))));on('ws',f);f();
-   // Where the icons rest is measured once per visit, so moving the mouse only costs one cheap step per frame.
-   let mid=null,wide=1,at=0,due=0;const grow=()=>{due=0;if(mid)[...d.children].forEach((b,i)=>{const k=Math.max(0,1-Math.abs(at-mid[i])/(wide*2.4)),s=k*k*(3-2*k),y=(e.edge==='left'||e.edge==='top'?1:-1)*s*11;b.style.transform=s?`translate(${e.vert?y+'px,0':'0,'+y+'px'}) scale(${1+s*.45})`:''})};
-   d.onpointermove=v=>{if(B.classList.contains('edit')||still)return;if(!mid){const o=d.getBoundingClientRect();wide=d.firstElementChild?.offsetWidth||1;mid=[...d.children].map(b=>e.vert?o.top+b.offsetTop-d.offsetTop+b.offsetHeight/2:o.left+b.offsetLeft-d.offsetLeft+b.offsetWidth/2)}at=e.vert?v.clientY:v.clientX;due||=requestAnimationFrame(grow)};
-   d.onpointerleave=()=>{mid=null;for(const b of d.children)b.style.transform=''};
-   d.addEventListener('click',v=>{const b=v.target.closest('button');if(b&&!still&&!B.classList.contains('edit'))b.firstElementChild.animate({transform:['none',e.vert?`translateX(${e.edge==='left'?'':'-'}35%)`:`translateY(${e.edge==='top'?'':'-'}35%)`,'none']},{duration:380,easing:'cubic-bezier(.3,0,.3,1)'})})}},
+ dock:{n:'App dock',i:'grid',mk(e){e.classList.add('dockb');e.innerHTML=`<div class="dock fx-${S.dockFx} mk-${S.dockMark}">${S.pins.map(k=>`<button data-app="${k}" title="${APPS[k].n}" aria-label="${APPS[k].n}">${appIcon(k)}</button>`).join('')}</div>`;const d=e.firstChild,f=()=>d.querySelectorAll('button').forEach(b=>b.classList.toggle('run',desks.some(x=>x.w.some(q=>q.id===b.dataset.app))));on('ws',f);f();
+   // Icons that grow push the others aside, so they never touch. Every step eases towards the mouse, so a fast move is as smooth as a slow one.
+   const wide=S.dockFx==='wave'?2.6:1.1,zoom=S.dockZoom/100;if(still||!zoom||!['wave','swell'].includes(S.dockFx))return click();
+   let mid=null,size=1,at=0,aim=0,amp=0,want=0,last=0,run=false;const L=[...d.children],zone=()=>e.parentNode,kin=()=>[...(zone()?.children||[])],ax=n=>e.vert?`0,${n}px`:`${n}px,0`;
+   d.style.setProperty('--o',{top:'50% 0',bottom:'50% 100%',left:'0 50%',right:'100% 50%'}[e.edge]);
+   const grow=u=>L.map((_,i)=>{const k=Math.max(0,1-Math.abs(u-mid[i])/(size*wide));return size*zoom*amp*k*k*(3-2*k)});
+   // How far a point of the resting dock moves when the icons before it have grown.
+   const move=(g,u)=>{let s=0;for(let i=0;i<g.length;i++){const k=Math.max(0,Math.min(1,(u-mid[i])/size+.5));s+=g[i]*k}return s};
+   const clear=()=>{for(const b of L)b.style.transform='';for(const b of kin())b.style.translate='';for(const x of[e,zone()])for(const k of['--gl','--gr'])x?.style.removeProperty(k)};
+   const step=t=>{if(!e.isConnected||!mid){run=false;return}const dt=Math.min(50,t-last||16);last=t;const k=1-Math.exp(-dt/45);at+=(aim-at)*k;amp+=(want-amp)*(1-Math.exp(-dt/(want?70:95)));
+    if(!want&&amp<.004){amp=0;run=false;mid=null;return clear()}
+    // The outer end of the dock stays where it is. The middle one grows both ways.
+    const z=+zone().dataset.z,hold=G=>z===0?0:z===2?G:G/2;let u=at,g;for(let i=0;i<7;i++){g=grow(u);const G=g.reduce((a,b)=>a+b,0);u=at-move(g,u)+hold(G)}
+    g=grow(u);const G=g.reduce((a,b)=>a+b,0),A=hold(G);let s=0;L.forEach((b,i)=>{b.style.transform=`translate(${ax((s+g[i]/2-A).toFixed(2))}) scale(${(1+g[i]/size).toFixed(4)})`;s+=g[i]});
+    let after=false;for(const b of kin()){if(b===e)after=true;else b.style.translate=ax((after?G-A:-A).toFixed(2)).replace(',',' ')}
+    for(const x of[e,zone()]){x.style.setProperty('--gl',A.toFixed(2)+'px');x.style.setProperty('--gr',(G-A).toFixed(2)+'px')}
+    if(Math.abs(aim-at)<.05&&Math.abs(want-amp)<.002){run=false;return}requestAnimationFrame(step)};
+   const wake=()=>{if(!run){run=true;last=0;requestAnimationFrame(t=>{last=t-16;step(t)})}};
+   d.onpointermove=v=>{if(B.classList.contains('edit')||v.pointerType==='touch'||!L.length)return;const o=d.getBoundingClientRect(),k=(e.vert?o.height/d.offsetHeight:o.width/d.offsetWidth)||1;aim=(e.vert?v.clientY-o.top:v.clientX-o.left)/k;
+    if(!mid){size=L[0].offsetWidth||1;mid=L.map(b=>e.vert?b.offsetTop+b.offsetHeight/2:b.offsetLeft+b.offsetWidth/2);at=aim}want=1;wake()};
+   d.onpointerleave=()=>{want=0;if(mid)wake()};click();
+   function click(){d.addEventListener('click',v=>{const b=v.target.closest('button');if(b&&!still&&!B.classList.contains('edit'))b.firstElementChild.animate({transform:['none',e.vert?`translateX(${e.edge==='left'?'':'-'}35%)`:`translateY(${e.edge==='top'?'':'-'}35%)`,'none']},{duration:380,easing:'cubic-bezier(.3,0,.3,1)'})})}}},
  clock:{n:'Clock',i:'clock',mk(e){e.style.fontWeight=700;e.dataset.act='panel';every(e,()=>e.innerHTML=e.vert?hm().slice(0,S.secs?3:2).join('<br>'):time())}},
  date:{n:'Date',i:'cal',mk(e){every(e,()=>e.textContent=e.vert?date({day:'numeric'})+' '+date({month:'short'}):date({weekday:'short',day:'numeric',month:'short'}))}},
  island:{n:'Island',i:'music',mk(e){e.classList.add('isl');e.innerHTML=`<b data-c></b><div class="shape art" data-a></div><span class="nm ell" data-t="n" style="max-width:11rem"></span><canvas class="mini nm"></canvas><span class="mv ell"></span>`;every(e,()=>e.querySelector('[data-c]').textContent=time());music(e);vis(e.querySelector('canvas'),'mirror');e.dataset.pop='music'}},

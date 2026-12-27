@@ -15,7 +15,7 @@
     if('edit'in e.data)toggle('edit',!!e.data.edit);
     const a=e.data.act;if(typeof a==='string'&&Object.hasOwn(ACT,a)){closePop();ACT[a][1]()}});
   // After a lock screen, window or search choice, show it for a moment.
-  let back=0,undoDemo=null;const demo=k=>{clearTimeout(back);undoDemo?.();undoDemo=null;if(k==='lock'){lock(true);undoDemo=()=>lock(false)}else if(k==='launch'){toggle('launch',true);undoDemo=()=>toggle('launch',false)}
+  let back=0,undoDemo=null;const demo=k=>{clearTimeout(back);undoDemo?.();undoDemo=null;if(k==='lock'){lock(true);undoDemo=()=>lock(false)}else if(k==='strip'||k==='side'){toggle(k,true);undoDemo=()=>toggle(k,false)}else if(k==='launch'){toggle('launch',true);undoDemo=()=>toggle('launch',false)}
     else if(k==='windows'){desks.forEach(d=>[...d.w].forEach(closeW));['term','files','music'].forEach((a,i)=>setTimeout(()=>openW(a,{auto:true,desk:cur}),i*170));undoDemo=()=>desks.forEach(d=>[...d.w].filter(w=>w.auto).forEach(closeW))}else return;
     back=setTimeout(()=>{undoDemo?.();undoDemo=null},4200)};
   // Wait for the desktop to unlock itself, then open the windows this setup starts with.

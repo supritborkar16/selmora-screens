@@ -10,7 +10,7 @@ const IC={grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',spark:'M12 3
 const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]||IC.grid}"/></svg>`;
 
 // ---------- Shapes. All have the same number of points, so one can melt into another.
-const SHAPES={circle:()=>1,cookie:a=>.93+.07*Math.cos(12*a),gear:a=>.91+.09*Math.cos(8*a),flower:a=>.86+.14*Math.cos(6*a),clover:a=>.83+.17*Math.cos(4*a),square:a=>(Math.abs(Math.cos(a))**6+Math.abs(Math.sin(a))**6)**(-1/6),gem:a=>{const s=Math.PI/3;return Math.cos(s/2)/Math.cos(((a%s)+s)%s-s/2)},leaf:a=>Math.sin(2*a)>0?1:(Math.abs(Math.cos(a))**6+Math.abs(Math.sin(a))**6)**(-1/6)};
+const SHAPES={circle:()=>1,burst:a=>.88+.12*Math.cos(15*a),trefoil:a=>.82+.18*Math.cos(3*a+Math.PI/2),diamond:a=>.72/(Math.abs(Math.cos(a))**1.25+Math.abs(Math.sin(a))**1.25)**.8+.28,cookie:a=>.93+.07*Math.cos(12*a),gear:a=>.91+.09*Math.cos(8*a),flower:a=>.86+.14*Math.cos(6*a),clover:a=>.83+.17*Math.cos(4*a),square:a=>(Math.abs(Math.cos(a))**6+Math.abs(Math.sin(a))**6)**(-1/6),gem:a=>{const s=Math.PI/3;return Math.cos(s/2)/Math.cos(((a%s)+s)%s-s/2)},leaf:a=>Math.sin(2*a)>0?1:(Math.abs(Math.cos(a))**6+Math.abs(Math.sin(a))**6)**(-1/6)};
 const shape=n=>{const f=SHAPES[n]||SHAPES.circle;return'polygon('+Array.from({length:120},(_,i)=>{const a=i/60*Math.PI,r=f(a)*50;return(50+r*Math.cos(a)).toFixed(2)+'% '+(50+r*Math.sin(a)).toFixed(2)+'%'}).join()+')'};
 
 // ---------- Settings
@@ -21,7 +21,7 @@ const BASE={name:'',wall:'w16',trans:'circle',blur:0,dim:0,zoom:true,depth:1,fx:
  radius:22,gap:12,border:0,solid:94,glass:0,shadow:true,scale:100,shape:'cookie',icons:'mono',
  font:'"Segoe UI Variable Text","Segoe UI",system-ui',head:'"Segoe UI Black","Segoe UI"',h12:false,secs:false,
  speed:100,ease:'smooth',open:'pop',slide:'vertical',
- barStyle:'pills',barSize:42,barGap:8,hide:false,wsStyle:'dots',bars:{top:E(),bottom:[['launch','ws','title'],['dock'],['music','stats','quick','clock']],left:E(),right:E()},
+ barStyle:'pills',barSize:48,barGap:8,barLen:100,barText:100,hide:false,wsStyle:'dots',dockFx:'wave',dockZoom:45,dockSize:80,dockGap:8,dockMark:'dot',strip:'row',bars:{top:E(),bottom:[['launch','ws','title'],['dock'],['music','stats','quick','clock']],left:E(),right:E()},
  pins:['claude','term','files','music','backup','walls','settings'],
  widgets:[],tile:'dwindle',titles:true,fade:97,hover:false,
  lock:'veil',lockShape:'cookie',idle:0,panel:'right',panelW:['toggles','sliders','music','calendar'],lPos:'center',lPic:true,
@@ -47,15 +47,45 @@ const LAYOUTS={
  zen:{n:'Zen',s:{wall:'w17',fx:'snow',mode:'light',radius:28,gap:14,solid:70,glass:18,barStyle:'pills',barSize:40,hide:false,ease:'smooth',shape:'circle',lock:'ring',lockShape:'circle',icons:'shape',
   bars:{top:[[],['island'],[]],bottom:E(),left:E(),right:E()},widgets:[w('clock','thin',2.500,18,18,7,'clear')]}},
 };
-const pre=k=>({...clone(BASE),...clone((LAYOUTS[k]||LAYOUTS.blossom).s)});
+// Layouts after three other desktops. Only the look is shared: the code is written from scratch.
+{const mono='"Cascadia Mono",Consolas,monospace',ui='"Segoe UI Variable Display","Segoe UI",system-ui',
+ S1={group:'Serpantinum',after:{name:'ilyamiro',title:'Serpantinum',url:'https://github.com/ilyamiro/serpantinum'}},S2={group:'eDEX-UI',after:{name:'GitSquared',title:'eDEX-UI',url:'https://github.com/GitSquared/edex-ui'}},S3={group:'end-4',after:{name:'end-4',title:'dots-hyprland',url:'https://github.com/end-4/dots-hyprland'}};
+ // The four columns of a control room, shared by both of its colours.
+ const room=c=>({fx:'none',src:'custom',style:'soft',mode:'dark',radius:4,gap:12,border:0,solid:88,glass:0,shadow:false,dim:62,blur:8,depth:0,shape:'square',lockShape:'circle',icons:'plain',font:'Bahnschrift,"Segoe UI"',head:'Bahnschrift,"Segoe UI"',ease:'snappy',open:'fade',lock:'control',strip:'slant',barStyle:'hud',barSize:36,barGap:0,wsStyle:'tabs',dockFx:'glow',dockMark:'line',dockGap:12,
+  bars:{top:[['facts'],['ws'],['conn','battery','quick']],bottom:E(),left:E(),right:E()},
+  widgets:[w('clock','secs',0,0,9,3.6),w('panel','facts',0,4,9,6),w('panel','cores',0,10.4,9,6.6),w('panel','memory',0,17.4,9,4.6),w('shell','tabs',9.6,0,28.8,17),w('globe','dots',39,0,9,10.6),w('panel','network',39,11,9,6),w('visual','mirror',39,17.4,9,4.6),w('board','lines',9.6,17.4,28.8,9.6),w('session','row',0,22.4,9,4.6),w('panel','desk',39,22.4,9,4.6)],...c});
+ Object.assign(LAYOUTS,{
+ nightroad:{n:'Night road',...S1,s:{wall:'w7',fx:'none',src:'custom',seed:'#c9d36a',style:'soft',radius:12,gap:8,solid:94,shadow:false,font:mono,head:mono,shape:'cookie',icons:'colour',lock:'orbit',barStyle:'cells',barSize:46,barGap:5,wsStyle:'pac',strip:'slant',dockGap:8,
+  bars:{top:E(),bottom:[['launch','ws','track','player'],['secs','weather'],['rings','lang','conn','volume','meter']],left:E(),right:E()},
+  widgets:[w('clock','hands',35,2.5,10,11,'clear'),w('music','halo',1,15.5,16,10),w('year','weeks',18,19.5,14,6)]}},
+ halfbar:{n:'Half bar',...S1,s:{wall:'w23',fx:'none',src:'wall',style:'soft',radius:18,gap:10,solid:97,shadow:false,font:mono,head:'"Segoe UI Black","Segoe UI"',shape:'flower',icons:'colour',lock:'flip',ease:'spring',barStyle:'flare',barSize:52,barText:95,strip:'slant',dockFx:'wave',dockZoom:55,dockSize:84,dockGap:10,
+  bars:{top:[[],['tools','ws','track','bigclock','daystack','weather','conn','meter'],[]],bottom:[[],['dock'],[]],left:E(),right:E()},
+  widgets:[w('clock','stretch',2,5,11,15,'clear')]}},
+ picframe:{n:'Picture frame',...S1,s:{wall:'w20',fx:'none',src:'wall',style:'deep',radius:26,gap:12,solid:100,shadow:false,font:mono,head:mono,shape:'cookie',icons:'mono',lock:'poster',barStyle:'frame',barSize:46,wsStyle:'trace',dockFx:'swell',dockZoom:35,dockGap:8,strip:'slant',
+  bars:{top:[['launch','ws','app2'],['stamp'],['spark','volume','meter']],bottom:E(),left:[[],['dock'],['power']],right:E()},
+  widgets:[w('clock','hands',36,2,10,11,'clear'),w('stopwatch','plain',1,1,9,6)]}},
+ control:{n:'Control room',...S2,s:room({wall:'w2',seed:'#aacfd1'})},
+ embers:{n:'Orange grid',...S2,s:room({wall:'redlight',seed:'#d9743c',style:'vivid',fx:'dust'})},
+ impulse:{n:'Impulse',...S3,s:{wall:'w23',pick:1,fx:'none',src:'wall',style:'soft',radius:22,gap:10,solid:96,font:ui,head:ui,shape:'cookie',icons:'round',lock:'toolbar',barStyle:'hug',barSize:44,barGap:4,wsStyle:'icons',dockFx:'lift',
+  bars:{top:[['launch','app2'],['dials','music','ws','stamp','tools'],['quick','meter']],bottom:E(),left:E(),right:E()},
+  widgets:[w('clock','block',37,5,8,11,'clear'),w('toggles','tiles',1,1,11,9.5),w('sliders','thick',1,11,11,4.5),w('calendar','month',1,16,11,10)]}},
+ leafrail:{n:'Leaf rail',...S3,s:{wall:'w0',fx:'fireflies',src:'custom',seed:'#b9e07a',style:'soft',radius:20,gap:10,solid:92,font:ui,head:ui,shape:'burst',icons:'round',lock:'toolbar',lockShape:'burst',barStyle:'frame',barSize:50,wsStyle:'linked',dockFx:'swell',dockZoom:30,
+  bars:{top:E(),bottom:E(),left:[['launch','dials'],['ws'],['bigclock','meter','quick']],right:E()},
+  widgets:[w('clock','cookie',33,2,11,11,'clear'),w('board','caps',9,15.5,28,10.5),w('music','wavy',1,2,12,8),w('map','grid',14,2,16,7)]}},
+ waffle:{n:'Waffle',...S3,s:{wall:'w3',fx:'none',src:'wall',style:'soft',mode:'auto',radius:10,gap:10,solid:90,glass:14,font:ui,head:ui,shape:'square',lockShape:'circle',icons:'colour',lock:'toolbar',barStyle:'full',barSize:54,barGap:4,dockFx:'swell',dockZoom:18,dockSize:78,dockGap:10,dockMark:'line',lPos:'bottom',
+  bars:{top:E(),bottom:[['weather'],['launch','find','dock'],['lang','quick','wintime']],left:E(),right:E()},
+  widgets:[w('weather','card',1,1,12,4.6),w('calendar','month',1,6,12,10),w('missions','chips',13.5,1,9,8),w('session','grid',13.5,9.5,9,6.5)]}},
+ })}
+// A layout whose picture is not on this PC gets another one. (build.mjs reads this file without the pictures.)
+const pre=k=>{const s={...clone(BASE),...clone((LAYOUTS[k]||LAYOUTS.blossom).s)};if(typeof WALLS!=='undefined'&&!WALLS.some(w=>w.id===s.wall))s.wall=WALLS[0].id;return s};
 let S=pre('blossom'),hist=[],fut=[],lastK='',lastT=0;
 const store={get(k){try{return JSON.parse(localStorage.getItem('usbkit-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('usbkit-'+k,JSON.stringify(v))}catch{}}};
 // Everything a setting may be. A new choice or a wider slider in shell.js must be added here too.
 const CHOICES={trans:['circle','wipe','slant','curtain','rise','zoom','fade'],fx:['none','petals','snow','rain','fireflies','stars','leaves','bubbles','embers','dust'],
- src:['wall','custom'],style:['soft','vivid','deep','duo','mono'],mode:['dark','light','auto'],icons:['mono','colour','shape','plain'],
- barStyle:['pills','join','float','full','slant','notch','under','outline','bare'],wsStyle:['dots','numbers'],tile:['dwindle','main','columns','grid','stack','float'],
+ src:['wall','custom'],style:['soft','vivid','deep','duo','mono'],mode:['dark','light','auto'],icons:['mono','colour','shape','plain','round','ring','fill'],
+ barStyle:['pills','join','float','full','slant','notch','under','outline','bare','cells','link','hug','frame','flare','hud'],wsStyle:['dots','numbers','linked','icons','morph','trace','bars','pac','tabs'],dockFx:['wave','swell','lift','glow','none'],dockMark:['dot','line','ring','none'],strip:['row','slant'],tile:['dwindle','main','columns','grid','stack','float'],
  ease:['smooth','spring','bounce','snappy','none'],open:['pop','rise','fade'],slide:['vertical','horizontal'],lPos:['top','center','bottom'],panel:['left','right']};
-const RANGES={radius:[0,44],gap:[0,40],border:[0,6],solid:[20,100],glass:[0,40],scale:[70,150],blur:[0,40],dim:[0,80],depth:[0,4],rotate:[0,60],pick:[0,5],barSize:[24,72],barGap:[0,24],fade:[40,100],speed:[30,250],idle:[0,30]};
+const RANGES={radius:[0,44],gap:[0,40],border:[0,6],solid:[20,100],glass:[0,40],scale:[70,150],blur:[0,40],dim:[0,80],depth:[0,4],rotate:[0,60],pick:[0,5],barSize:[24,96],barGap:[0,24],barLen:[40,100],barText:[70,160],dockZoom:[0,100],dockSize:[50,100],dockGap:[0,32],fade:[40,100],speed:[30,250],idle:[0,30]};
 const GRID=[48,27],MAX={widgets:40,blocks:20,text:20000,font:200,name:60};
 const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k),within=(n,a,b)=>Math.min(b,Math.max(a,n));
 // Only takes over what it knows, so a broken or strange file can do no harm.
@@ -81,6 +111,14 @@ function set(p,{log=true}={}){
   if(log){if(k!==lastK||t-lastT>700){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()}fut=[];lastK=k;lastT=t}
   S={...S,...clone(p)};apply();store.set('now',S)}
 function back(a,b){if(!a.length)return toast('Nothing more to go back to.');b.push(JSON.stringify(S));S=JSON.parse(a.pop());lastK='';apply();store.set('now',S)}
+// A random desktop. Parts are mixed, but the blocks on the bars and the places of the widgets come from real layouts, so it still works.
+const BARS=['barStyle','barSize','barGap','barLen','barText','bars','wsStyle','dockFx','dockZoom','dockSize','dockGap','dockMark'];
+function surpriseBar(){const a=pre(rand(Object.keys(LAYOUTS))),p={};for(const k of BARS)p[k]=a[k];
+  Object.assign(p,{barStyle:rand(CHOICES.barStyle),barSize:rand([40,44,48,54,60]),barGap:rand([4,6,8,10]),wsStyle:rand(CHOICES.wsStyle),dockFx:rand(['wave','wave','swell','lift','glow']),dockZoom:rand([25,40,55]),dockGap:rand([6,8,12]),dockMark:rand(CHOICES.dockMark)});
+  // Tabs carry names, so they need a wide bar.
+  if(p.wsStyle==='tabs'&&!p.bars.top[1].includes('ws'))p.wsStyle='linked';return p}
+function surprise(){const L=Object.keys(LAYOUTS),x=pre(rand(L)),y=pre(rand(L)),p={wall:rand(WALLS).id,trans:rand(['circle','wipe','slant','curtain','rise','zoom']),src:'wall',pick:rand([0,0,1,2]),style:rand(['soft','soft','vivid','duo','deep']),mode:rand(['dark','dark','dark','light']),radius:rand([0,6,14,22,30,38]),gap:rand([6,10,14,20]),solid:rand([60,80,94,100]),shape:rand(Object.keys(SHAPES)),icons:rand(CHOICES.icons),...surpriseBar(),fx:rand(['none','none','petals','snow','rain','fireflies','stars']),font:x.font,head:x.head,lock:rand(Object.keys(LK)),lockShape:rand(Object.keys(SHAPES)),ease:rand(['smooth','spring','snappy','bounce']),strip:rand(CHOICES.strip),blur:0,dim:0};
+  p.glass=p.solid<90?16:0;p.border=rand([0,0,0,1,2]);const W=y.widgets.length?y.widgets:x.widgets;p.widgets=W.map(o=>['clock','date','visual'].includes(o.t)?{...o,v:rand(WG[o.t].vs)}:o);return p}
 const undo=()=>back(hist,fut),redo=()=>back(fut,hist);
 
 // ---------- Colours, taken from the picture
@@ -147,14 +185,14 @@ function slide(e,to,off,at='none'){
   const s=` scale(${f.w/to.w},${f.h/to.h})`;
   e.mv=e.animate([{transform:at==='none'?`translate(${f.x-to.x}px,${f.y-to.y}px)`+s:`translate3d(${f.x}px,${f.y}px,0)`+s},{transform:at}],{duration:m,easing:EASE[S.ease]||EASE.smooth})}
 function apply(){
-  const m=S.ease==='none'?0:(S.ease==='snappy'?180:S.ease==='spring'?540:320)*100/Math.max(25,S.speed),v={r:S.radius+'px',gap:S.gap+'px',bd:S.border+'px',solid:S.solid+'%',glass:S.glass+'px',scale:S.scale/100,font:S.font,head:S.head,m:m+'ms',mw:m*1.3+'ms',e:EASE[S.ease]||EASE.smooth,bar:S.barSize+'px','bg-gap':S.barGap+'px',bm:Math.min(S.gap,10)+'px',shape:shape(S.shape),lshape:shape(S.lockShape),dim:S.dim/100,fade:S.fade/100,wf:S.blur?`blur(${S.blur}px)`:'none',in:{pop:'pop',rise:'rise',fade:'fadein'}[S.open]||'pop'};
+  const m=S.ease==='none'?0:(S.ease==='snappy'?180:S.ease==='spring'?540:320)*100/Math.max(25,S.speed),v={r:S.radius+'px',gap:S.gap+'px',bd:S.border+'px',solid:S.solid+'%',glass:S.glass+'px',scale:S.scale/100,font:S.font,head:S.head,m:m+'ms',mw:m*1.3+'ms',e:EASE[S.ease]||EASE.smooth,bar:S.barSize+'px','bg-gap':S.barGap+'px',blen:S.barLen+'%',bt:S.barText/100,ds:S.dockSize/100,dg:S.dockGap+'px',bm:Math.min(S.gap,10)+'px',shape:shape(S.shape),lshape:shape(S.lockShape),dim:S.dim/100,fade:S.fade/100,wf:S.blur?`blur(${S.blur}px)`:'none',in:{pop:'pop',rise:'rise',fade:'fadein'}[S.open]||'pop'};
   for(const k in v)if(changed('v'+k,v[k]))R.style.setProperty('--'+k,v[k]);
   B.className=B.className.replace(/\b(b-|icons-)\S+/g,'').trim();B.classList.add('b-'+S.barStyle,'icons-'+S.icons);
   for(const[c,x]of[['sh',S.shadow],['glass',S.glass>0],['hidebar',S.hide],['notitle',!S.titles]])B.classList.toggle(c,!!x);
-  $('launch').className=(S.lPic?'pic ':'')+'l-'+S.lPos;$('side').className=S.panel;
+  $('launch').className=(S.lPic?'pic ':'')+'l-'+S.lPos;$('side').className=S.panel;$('strip').classList.toggle('slant',S.strip==='slant');
   if(changed('col',[S.wall,S.src,S.seed,S.pick,S.style,S.mode]))colours();
   wallpaper();effects();layer();
-  if(changed('bars',[S.bars,S.pins,S.wsStyle,S.barStyle]))drawBars();
+  if(changed('bars',[S.bars,S.pins,S.wsStyle,S.barStyle,S.dockFx,S.dockZoom,S.dockMark]))drawBars();
   if(changed('wid',S.widgets))drawWidgets();
   if(changed('side',S.panelW))drawSide();
   if(changed('css',S.css))$('own').textContent=S.css;
