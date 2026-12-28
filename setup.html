@@ -30,6 +30,7 @@ const keyName=k=>k===' '?'Space':k.split('+').map(x=>x[0].toUpperCase()+x.slice(
 const SHOW=['launch','walls','edit','over','panel','mode','shuffle','layout','term','settings','lock','undo'];
 addEventListener('message',e=>{if(!F||e.source!==F.contentWindow||!e.data?.selmora)return;const m=e.data;
   if(m.is==='focus')D.classList.toggle('in',m.on);
+  if(m.is==='esc'&&!m.open.length)F.blur();
   if(m.is==='ready'){D.classList.add('ready');$('#keys').innerHTML=SHOW.filter(k=>m.keys[k]&&m.names[k]).map(k=>`<button data-k="${k}"><kbd>${esc(keyName(m.keys[k]))}</kbd><span>${esc(m.names[k])}</span></button>`).join('')}
   if(m.is==='look'){now=m.s;const j=JSON.stringify(m.s);if(!first)first=j;mark(j!==first);paint(m.pal);facts(m.s,m.pal)}});
 $('#start').onclick=()=>F?.focus();
