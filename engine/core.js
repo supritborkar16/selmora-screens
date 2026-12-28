@@ -78,6 +78,19 @@ const LAYOUTS={
  waffle:{n:'Waffle',...S3,s:{wall:'w3',fx:'none',src:'wall',style:'soft',mode:'auto',radius:10,gap:10,solid:90,glass:14,font:ui,head:ui,shape:'square',lockShape:'circle',icons:'colour',lock:'toolbar',barStyle:'full',barSize:54,barGap:4,dockFx:'swell',dockZoom:18,dockSize:78,dockGap:10,dockMark:'line',lPos:'bottom',
   bars:{top:E(),bottom:[['weather'],['launch','find','dock'],['lang','quick','wintime']],left:E(),right:E()},
   widgets:[w('weather','card',1,1,12,4.6),w('calendar','month',1,6,12,10),w('missions','chips',13.5,1,9,8),w('session','grid',13.5,9.5,9,6.5)]}},
+ // Four after end-4's older styles: Hybrid, NovelKnock, m3ww and Windoes.
+ stripes:{n:'Striped deck',...S3,s:{wall:'stairs',fx:'none',src:'custom',seed:'#f0a868',style:'soft',radius:20,gap:10,solid:94,font:ui,head:ui,shape:'gem',lockShape:'gem',icons:'shape',lock:'window',strip:'slant',barStyle:'stripe',barSize:50,barGap:4,wsStyle:'discs',dockFx:'lift',
+  bars:{top:[['launch','track'],['tools','ws'],['wintime','rings']],bottom:E(),left:E(),right:E()},
+  widgets:[w('map','grid',8,4.5,32,5.5),w('music','deck',0,18.500,48,8.500)]}},
+ lantern:{n:'Lantern',...S3,s:{wall:'w21',fx:'fireflies',src:'custom',seed:'#e9c04f',style:'soft',radius:16,gap:10,solid:88,glass:16,font:ui,head:ui,shape:'square',lockShape:'circle',icons:'round',lock:'poster',barStyle:'notch',barSize:50,barGap:4,wsStyle:'discs',dockFx:'swell',
+  bars:{top:[['track'],['ws'],['wintime','conn','lines','meter']],bottom:E(),left:E(),right:E()},
+  widgets:[w('music','banner',1,1,14,6),w('photo','plain',1,7.500,14,13.500,'clear',{pic:'downpour'}),w('quote','card',1,21.500,14,4.500),w('shell','tabs',23,3,24,13)]}},
+ rainroom:{n:'Rain room',...S3,s:{wall:'umbrella',fx:'rain',src:'custom',seed:'#cfb8ff',style:'soft',radius:18,gap:10,solid:96,font:ui,head:ui,shape:'circle',lockShape:'circle',icons:'round',lock:'toolbar',barStyle:'hug',barSize:42,barGap:4,wsStyle:'linked',dockFx:'lift',
+  bars:{top:[['launch','app2'],['music','ws','stamp','charge','lang'],['quick']],bottom:E(),left:E(),right:E()},
+  widgets:[w('stopwatch','split',1,16.500,15,9.500),w('toggles','tiles',34,1,13,8),w('session','row',34,9.500,13,3),w('calendar','todo',34,13,13,13)]}},
+ overlay:{n:'Overlay',...S3,s:{wall:'w11',fx:'none',src:'custom',seed:'#a3c4f5',style:'soft',radius:7,gap:10,border:0,solid:95,font:'Bahnschrift,"Segoe UI"',head:'Bahnschrift,"Segoe UI"',shape:'circle',lockShape:'circle',icons:'colour',lock:'veil',ease:'snappy',open:'fade',lPos:'bottom',barStyle:'full',barSize:50,barGap:4,wsStyle:'bars',dockFx:'swell',dockZoom:18,dockSize:78,dockGap:10,dockMark:'line',
+  bars:{top:E(),bottom:[['launch','ws'],['dock'],['volume','conn','wintime']],left:E(),right:E()},
+  widgets:[w('session','strip',17,1,14,2.800),w('sliders','panel',1,1,11,5.500),w('apps','start',15.500,6.500,17,16),w('panel','facts',36,1,11,6.500),w('load','perf',36,18,11,8)]}},
  mocha:{n:'Mocha',...S4,s:line({wall:'kita',seed:'#cba6f7',widgets:[w('shell','tabs',1,1,24,14),w('toggles','tiles',37.5,1,9.5,7.6),w('music','card',37.5,9,9.5,3.8),w('sliders','plain',37.5,13.2,9.5,5)]})},
  greysea:{n:'Grey sea',...S4,s:line({wall:'seascape',seed:'#94e2d5',widgets:[w('session','round',13,5,22,4.6,'clear'),w('visual','steps',3,18.6,25.4,5.4),w('pipes','lines',32.6,11,12.4,8),w('clock','tty',32.6,19.4,12.4,4.6)]})},
  })}
@@ -88,7 +101,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('usbkit-'+k))}cat
 // Everything a setting may be. A new choice or a wider slider in shell.js must be added here too.
 const CHOICES={trans:['circle','wipe','slant','curtain','rise','zoom','fade'],fx:['none','petals','snow','rain','fireflies','stars','leaves','bubbles','embers','dust'],
  src:['wall','custom'],style:['soft','vivid','deep','duo','mono'],mode:['dark','light','auto'],icons:['mono','colour','shape','plain','round','ring','fill'],
- barStyle:['pills','join','float','full','slant','notch','under','outline','bare','cells','link','hug','frame','flare','hud','tint'],wsStyle:['dots','numbers','linked','icons','morph','trace','bars','pac','tabs','box'],dockFx:['wave','swell','lift','glow','none'],dockMark:['dot','line','ring','none'],strip:['row','slant'],tile:['dwindle','main','columns','grid','stack','float'],
+ barStyle:['pills','join','float','full','slant','notch','under','outline','bare','cells','link','hug','frame','flare','hud','tint','stripe'],wsStyle:['dots','numbers','linked','icons','morph','trace','bars','pac','tabs','box','discs'],dockFx:['wave','swell','lift','glow','none'],dockMark:['dot','line','ring','none'],strip:['row','slant'],tile:['dwindle','main','columns','grid','stack','float'],
  ease:['smooth','spring','bounce','snappy','none'],open:['pop','rise','fade'],slide:['vertical','horizontal'],lPos:['top','center','bottom'],panel:['left','right']};
 const RANGES={radius:[0,44],gap:[0,40],border:[0,6],solid:[20,100],glass:[0,40],scale:[70,150],blur:[0,40],dim:[0,80],depth:[0,4],rotate:[0,60],pick:[0,5],barSize:[24,96],barGap:[0,24],barLen:[40,100],barText:[70,160],dockZoom:[0,100],dockSize:[50,100],dockGap:[0,32],fade:[40,100],speed:[30,250],idle:[0,30]};
 const GRID=[48,27],MAX={widgets:40,blocks:20,text:20000,font:200,name:60};
