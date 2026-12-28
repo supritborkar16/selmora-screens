@@ -47,9 +47,12 @@ const LAYOUTS={
  zen:{n:'Zen',s:{wall:'w17',fx:'snow',mode:'light',radius:28,gap:14,solid:70,glass:18,barStyle:'pills',barSize:40,hide:false,ease:'smooth',shape:'circle',lock:'ring',lockShape:'circle',icons:'shape',
   bars:{top:[[],['island'],[]],bottom:E(),left:E(),right:E()},widgets:[w('clock','thin',2.500,18,18,7,'clear')]}},
 };
-// Layouts after three other desktops. Only the look is shared: the code is written from scratch.
+// Layouts after four other desktops. Only the look is shared: the code is written from scratch.
 {const mono='"Cascadia Mono",Consolas,monospace',ui='"Segoe UI Variable Display","Segoe UI",system-ui',
- S1={group:'Serpantinum',after:{name:'ilyamiro',title:'Serpantinum',url:'https://github.com/ilyamiro/serpantinum'}},S2={group:'eDEX-UI',after:{name:'GitSquared',title:'eDEX-UI',url:'https://github.com/GitSquared/edex-ui'}},S3={group:'end-4',after:{name:'end-4',title:'dots-hyprland',url:'https://github.com/end-4/dots-hyprland'}};
+ S1={group:'Serpantinum',after:{name:'ilyamiro',title:'Serpantinum',url:'https://github.com/ilyamiro/serpantinum'}},S2={group:'eDEX-UI',after:{name:'GitSquared',title:'eDEX-UI',url:'https://github.com/GitSquared/edex-ui'}},S3={group:'end-4',after:{name:'end-4',title:'dots-hyprland',url:'https://github.com/end-4/dots-hyprland'}},S4={group:'ViegPhunt',after:{name:'ViegPhunt',title:'Dotfiles',url:'https://github.com/ViegPhunt/Dotfiles'}};
+ // One thin line of coloured text, small gaps and hardly any corners.
+ const line=c=>({fx:'none',src:'custom',style:'soft',mode:'dark',radius:5,gap:6,border:1,solid:80,glass:14,shadow:true,depth:0,shape:'circle',lockShape:'circle',icons:'plain',font:mono,head:mono,ease:'smooth',slide:'horizontal',tile:'float',lock:'hush',lPic:false,barStyle:'tint',barSize:28,barGap:0,wsStyle:'box',
+  bars:{top:[['power','launch','ws'],[],['lang','conn','battery','volume','stamp']],bottom:E(),left:E(),right:E()},...c});
  // The four columns of a control room, shared by both of its colours.
  const room=c=>({fx:'none',src:'custom',style:'soft',mode:'dark',radius:4,gap:12,border:0,solid:88,glass:0,shadow:false,dim:62,blur:8,depth:0,shape:'square',lockShape:'circle',icons:'plain',font:'Bahnschrift,"Segoe UI"',head:'Bahnschrift,"Segoe UI"',ease:'snappy',open:'fade',lock:'control',strip:'slant',barStyle:'hud',barSize:36,barGap:0,wsStyle:'tabs',dockFx:'glow',dockMark:'line',dockGap:12,
   bars:{top:[['facts'],['ws'],['conn','battery','quick']],bottom:E(),left:E(),right:E()},
@@ -75,6 +78,8 @@ const LAYOUTS={
  waffle:{n:'Waffle',...S3,s:{wall:'w3',fx:'none',src:'wall',style:'soft',mode:'auto',radius:10,gap:10,solid:90,glass:14,font:ui,head:ui,shape:'square',lockShape:'circle',icons:'colour',lock:'toolbar',barStyle:'full',barSize:54,barGap:4,dockFx:'swell',dockZoom:18,dockSize:78,dockGap:10,dockMark:'line',lPos:'bottom',
   bars:{top:E(),bottom:[['weather'],['launch','find','dock'],['lang','quick','wintime']],left:E(),right:E()},
   widgets:[w('weather','card',1,1,12,4.6),w('calendar','month',1,6,12,10),w('missions','chips',13.5,1,9,8),w('session','grid',13.5,9.5,9,6.5)]}},
+ mocha:{n:'Mocha',...S4,s:line({wall:'kita',seed:'#cba6f7',widgets:[w('shell','tabs',1,1,24,14),w('toggles','tiles',37.5,1,9.5,7.6),w('music','card',37.5,9,9.5,3.8),w('sliders','plain',37.5,13.2,9.5,5)]})},
+ greysea:{n:'Grey sea',...S4,s:line({wall:'seascape',seed:'#94e2d5',widgets:[w('session','round',13,5,22,4.6,'clear'),w('visual','steps',3,18.6,25.4,5.4),w('pipes','lines',32.6,11,12.4,8),w('clock','tty',32.6,19.4,12.4,4.6)]})},
  })}
 // A layout whose picture is not on this PC gets another one. (build.mjs reads this file without the pictures.)
 const pre=k=>{const s={...clone(BASE),...clone((LAYOUTS[k]||LAYOUTS.blossom).s)};if(typeof WALLS!=='undefined'&&!WALLS.some(w=>w.id===s.wall))s.wall=WALLS[0].id;return s};
@@ -83,7 +88,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('usbkit-'+k))}cat
 // Everything a setting may be. A new choice or a wider slider in shell.js must be added here too.
 const CHOICES={trans:['circle','wipe','slant','curtain','rise','zoom','fade'],fx:['none','petals','snow','rain','fireflies','stars','leaves','bubbles','embers','dust'],
  src:['wall','custom'],style:['soft','vivid','deep','duo','mono'],mode:['dark','light','auto'],icons:['mono','colour','shape','plain','round','ring','fill'],
- barStyle:['pills','join','float','full','slant','notch','under','outline','bare','cells','link','hug','frame','flare','hud'],wsStyle:['dots','numbers','linked','icons','morph','trace','bars','pac','tabs'],dockFx:['wave','swell','lift','glow','none'],dockMark:['dot','line','ring','none'],strip:['row','slant'],tile:['dwindle','main','columns','grid','stack','float'],
+ barStyle:['pills','join','float','full','slant','notch','under','outline','bare','cells','link','hug','frame','flare','hud','tint'],wsStyle:['dots','numbers','linked','icons','morph','trace','bars','pac','tabs','box'],dockFx:['wave','swell','lift','glow','none'],dockMark:['dot','line','ring','none'],strip:['row','slant'],tile:['dwindle','main','columns','grid','stack','float'],
  ease:['smooth','spring','bounce','snappy','none'],open:['pop','rise','fade'],slide:['vertical','horizontal'],lPos:['top','center','bottom'],panel:['left','right']};
 const RANGES={radius:[0,44],gap:[0,40],border:[0,6],solid:[20,100],glass:[0,40],scale:[70,150],blur:[0,40],dim:[0,80],depth:[0,4],rotate:[0,60],pick:[0,5],barSize:[24,96],barGap:[0,24],barLen:[40,100],barText:[70,160],dockZoom:[0,100],dockSize:[50,100],dockGap:[0,32],fade:[40,100],speed:[30,250],idle:[0,30]};
 const GRID=[48,27],MAX={widgets:40,blocks:20,text:20000,font:200,name:60};

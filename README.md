@@ -12,11 +12,11 @@ A library of bars, widgets, colours and whole setups for [Selmora OS](https://gi
 
 <a href="https://supritborkar16.github.io/selmora-screens/"><img src="docs/home.webp" alt="The library: setups and bars in the middle, your own desktop on the right" width="100%"></a>
 
-[Setups](#23-setups-to-start-from) · [Parts](#401-parts-all-live) · [What works](#what-works-today) · [Run it](#run-it) · [How it works](#how-it-works)
+[Setups](#25-setups-to-start-from) · [Parts](#422-parts-all-live) · [What works](#what-works-today) · [Run it](#run-it) · [How it works](#how-it-works)
 
 </div>
 
-## 23 setups to start from
+## 25 setups to start from
 
 Each one is a real desktop running in the page, not a picture. Click it and press <kbd>Space</kbd> to search, <kbd>E</kbd> to edit, or <kbd>1</kbd> to <kbd>5</kbd> to switch desktops.
 
@@ -66,7 +66,7 @@ Their look comes from [unix.s's Material 3 video](https://www.youtube.com/watch?
 
 ### Setups after other desktops
 
-Eight more, each with its own kind of taskbar. **Surprise me** mixes the parts of all of them into a new desktop.
+Ten more, each with its own kind of taskbar. **Surprise me** mixes the parts of all of them into a new desktop.
 
 <table>
 <tr>
@@ -85,22 +85,26 @@ Eight more, each with its own kind of taskbar. **Surprise me** mixes the parts o
 <td><img src="docs/leafrail.webp" alt="Leaf rail setup"><br><b>Leaf rail</b>: everything on one side, with a cookie clock</td>
 <td><img src="docs/waffle.webp" alt="Waffle setup"><br><b>Waffle</b>: a familiar taskbar with a centred dock</td>
 </tr>
+<tr>
+<td><img src="docs/mocha.webp" alt="Mocha setup"><br><b>Mocha</b>: one thin line of pastel text, a terminal and a panel of switches</td>
+<td><img src="docs/greysea.webp" alt="Grey sea setup"><br><b>Grey sea</b>: pipes, stepped sound and a clock made of blocks</td>
+</tr>
 </table>
 
-Night road, Half bar and Picture frame are after [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro. Control room and Orange grid are after [eDEX-UI](https://github.com/GitSquared/edex-ui) by GitSquared. Impulse, Leaf rail and Waffle are after [dots-hyprland](https://github.com/end-4/dots-hyprland) by end-4. Only the look is shared. The code here was written from scratch.
+Night road, Half bar and Picture frame are after [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro. Control room and Orange grid are after [eDEX-UI](https://github.com/GitSquared/edex-ui) by GitSquared. Impulse, Leaf rail and Waffle are after [dots-hyprland](https://github.com/end-4/dots-hyprland) by end-4. Mocha and Grey sea are after [Dotfiles](https://github.com/ViegPhunt/Dotfiles) and [Arch-Hyprland](https://github.com/ViegPhunt/Arch-Hyprland) by ViegPhunt. Only the look is shared. The code here was written from scratch.
 
-## 401 parts, all live
+## 422 parts, all live
 
 Press **Use** on any part and your desktop on the right changes at once. The page takes its colours from your desktop too, and so does the logo.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/bars.webp" alt="The bar maker"><br><b>94 bars and blocks</b>, or make your own by dragging. Docks can be bigger, and their icons grow without touching</td>
-<td width="50%"><img src="docs/widgets.webp" alt="Widgets"><br><b>109 widgets</b> that work: clocks, music, system, notes</td>
+<td width="50%"><img src="docs/bars.webp" alt="The bar maker"><br><b>95 bars and blocks</b>, or make your own by dragging. Docks can be bigger, and their icons grow without touching</td>
+<td width="50%"><img src="docs/widgets.webp" alt="Widgets"><br><b>113 widgets</b> that work: clocks, music, system, notes</td>
 </tr>
 <tr>
-<td><img src="docs/colours.webp" alt="Colours"><br><b>30 colour sets</b>, from one colour or from your wallpaper</td>
-<td><img src="docs/locks.webp" alt="Lock screens"><br><b>11 lock screens</b></td>
+<td><img src="docs/colours.webp" alt="Colours"><br><b>34 colour sets</b>, from one colour or from your wallpaper</td>
+<td><img src="docs/locks.webp" alt="Lock screens"><br><b>12 lock screens</b></td>
 </tr>
 </table>
 
@@ -152,7 +156,7 @@ You need [Node.js](https://nodejs.org), and the wallpapers in `desktop/`. There 
 
 The pictures are in `desktop/walls/`, and `desktop/engine/walls.js` lists them. Git ignores both, so a fresh copy does not have them.
 
-Every wallpaper in this project, in its pictures and in this README comes from one hand-picked collection. Please do not add others.
+Every wallpaper in this project, in its pictures and in this README comes from one hand-picked collection. Eight of them are from ViegPhunt's [Wallpaper-Collection](https://github.com/ViegPhunt/Wallpaper-Collection). Please do not add others.
 
 </details>
 

@@ -13,5 +13,7 @@
  "embers":{"about":"The control room in burning orange.","tags":["colourful"]},
  "impulse":{"about":"A bar that hugs the screen, with switches and sliders always open.","tags":["colourful"]},
  "leafrail":{"about":"Everything on one side, with a cookie clock and a keyboard on the screen.","tags":["colourful"]},
- "waffle":{"about":"A familiar taskbar: search, a centred dock and the time over the date.","tags":["minimal"]}
+ "waffle":{"about":"A familiar taskbar: search, a centred dock and the time over the date.","tags":["minimal"]},
+ "mocha":{"about":"One thin line of pastel text on top, a terminal, and a panel of switches.","tags":["colourful"]},
+ "greysea":{"about":"Pipes, stepped sound and a clock made of blocks over a calm sea.","tags":["minimal"]}
 }

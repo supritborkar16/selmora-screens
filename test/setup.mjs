@@ -3,13 +3,13 @@ import{test}from'node:test';import assert from'node:assert/strict';import fs fro
 const dir=new URL('../desktop/engine/',import.meta.url),read=f=>fs.readFileSync(new URL(f,dir),'utf8');
 const box={document:{getElementById:()=>null,documentElement:{},body:{}},matchMedia:()=>({matches:false}),addEventListener(){},setInterval(){},navigator:{},localStorage:{},innerWidth:1600,innerHeight:900,console,Blob,Response,CompressionStream,DecompressionStream,TextDecoder,atob,btoa,Uint8Array};
 // The wallpapers are not in the repository, so only their names are used here.
-vm.createContext(box);vm.runInContext(`const WALLS=['w0','w1','w2','w5','w13','w16','w17','w24','w3','w7','w20','w23','redlight'].map(id=>({id,src:'',th:''}));`+['core.js','parts.js','more.js','shells.js','setup.js'].map(read).join('\n')+'\n;globalThis.x={clean,pack,unpack,share,pre,LAYOUTS,BASE,CHOICES,RANGES,GRID,MAX,LIMIT,BL,WG}',box);
+vm.createContext(box);vm.runInContext(`const WALLS=['w0','w1','w2','w5','w13','w16','w17','w24','w3','w7','w20','w23','redlight','kita','seascape'].map(id=>({id,src:'',th:''}));`+['core.js','parts.js','more.js','shells.js','setup.js'].map(read).join('\n')+'\n;globalThis.x={clean,pack,unpack,share,pre,LAYOUTS,BASE,CHOICES,RANGES,GRID,MAX,LIMIT,BL,WG}',box);
 const{clean,pack,unpack,share,pre,LAYOUTS,BASE,CHOICES,RANGES,GRID,MAX,LIMIT}=box.x;
 const plain=o=>JSON.parse(JSON.stringify(o)),same=(a,b,m)=>assert.deepEqual(plain(a),plain(b),m),raw=o=>'selmora1.'+deflateRawSync(Buffer.from(typeof o==='string'?o:JSON.stringify(o))).toString('base64url');
 const fails=(text,why)=>assert.rejects(unpack(text),e=>why.test(e.message));
 
 test('the built-in layouts pass the check unchanged and survive a round trip',async()=>{
-  assert.equal(Object.keys(LAYOUTS).length,15);
+  assert.equal(Object.keys(LAYOUTS).length,17);
   for(const k in LAYOUTS){const s=pre(k);assert.equal(JSON.stringify(clean(s)),JSON.stringify(s),k);
     const u=await unpack(await pack(s,{name:k,by:'Selmora',open:LAYOUTS[k].open}));same(u.s,share(s),k);assert.equal(u.name,k);assert.equal(u.by,'Selmora');assert.equal(u.wall,s.wall);same(u.open,LAYOUTS[k].open||[])}
 });
