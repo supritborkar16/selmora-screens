@@ -14,6 +14,8 @@
     if(e.data.state){seq=e.data.seq;last='';set(clean({...e.data.state,css:''}));report();demo(e.data.show)}
     if('edit'in e.data)toggle('edit',!!e.data.edit);
     const a=e.data.act;if(typeof a==='string'&&Object.hasOwn(ACT,a)){closePop();ACT[a][1]()}});
+  // Escape closes what is open in the desktop first. The page around it hears about it too, and leaves when nothing was open.
+  addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=['launch','over','strip','side','adding','locked','edit'].filter(c=>B.classList.contains(c));if(popE||rec||e.target.matches?.('input:not([type=range]):not([type=color]),textarea'))open.push('more');tell({is:'esc',open})},true);
   // After a lock screen, window or search choice, show it for a moment.
   let back=0,undoDemo=null;const demo=k=>{clearTimeout(back);undoDemo?.();undoDemo=null;if(k==='lock'){lock(true);undoDemo=()=>lock(false)}else if(k==='strip'||k==='side'){toggle(k,true);undoDemo=()=>toggle(k,false)}else if(k==='launch'){toggle('launch',true);undoDemo=()=>toggle('launch',false)}
     else if(k==='windows'){desks.forEach(d=>[...d.w].forEach(closeW));['term','files','music'].forEach((a,i)=>setTimeout(()=>openW(a,{auto:true,desk:cur}),i*170));undoDemo=()=>desks.forEach(d=>[...d.w].filter(w=>w.auto).forEach(closeW))}else return;

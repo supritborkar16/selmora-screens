@@ -115,6 +115,7 @@ There are also dock icons, desktop switchers, wallpapers, windows, falling effec
 | Part | State |
 | --- | --- |
 | Trying setups and parts live | ✅ Works |
+| Playing with your own desktop at full size: click it, and press <kbd>Esc</kbd> to come back | ✅ Works |
 | Building your own desktop, with Arrange and Undo | ✅ Works. It is remembered in your browser |
 | Copying a setup code, or downloading it as a file | ✅ Works |
 | Checking a setup code before it is used | ✅ Works. Broken, oversized or unsafe codes are refused or repaired |

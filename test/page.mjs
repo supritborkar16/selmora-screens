@@ -13,6 +13,7 @@ chrome(async({js,click,key,until,open,pic,size,sleep,ok,logs})=>{
   await click('#again');ok('Start again brings the first look back',await until(`document.querySelector('#desk').className.includes('ready')&&document.querySelector('#copy span').textContent==='Copy setup'`));
   await js(`scrollTo(0,700)`);await sleep(500);await pic('below');await js(`document.querySelector('[data-k=over]').click()`);await sleep(1600);await pic('over');
   await click('#save');ok('Save is remembered',await js(`localStorage.getItem('setups-saved')`)==='["island"]');
+  for(const w of[920,970,1100,1300,1600]){await size(w,900);await sleep(200);const n=await js(`document.querySelector('#by').clientWidth`);ok('the description has room at '+w,n>300,n);if(w===970){await js(`scrollTo(0,500)`);await pic('acts')}}
   await size(390,844,true);for(const[u,f]of[['/setup.html?id=mist','phone-setup']]){await open(u);await sleep(500);ok(f+' fits the width',await js('document.documentElement.scrollWidth<=innerWidth'));await pic(f)}
   ok('no errors',!logs.length,logs.join(' | '));
 });

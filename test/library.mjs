@@ -36,6 +36,14 @@ chrome(async({js,click,key,until,open,pic,size,cmd,sleep,ok,logs})=>{
   await js(`(()=>{const q=document.querySelector('#q');q.value='clock';q.dispatchEvent(new Event('input'))})()`);await sleep(500);ok('search finds parts',await js(`document.querySelectorAll('.part').length`)>8);await pic('search-clock');
   await js(`(()=>{const q=document.querySelector('#q');q.value='';q.dispatchEvent(new Event('input'))})()`);await until(`document.querySelector('#mine').className.includes('ready')`);
   await click('#arrange');ok('Arrange opens your desktop over the whole page',await until(`document.querySelector('#mine').clientWidth===innerWidth||document.querySelector('#mine').clientWidth>1400`,3000));await sleep(1200);await pic('arrange');await click('#done');await sleep(400);ok('Done brings the library back',await js(`document.querySelector('#mine').clientWidth<600`)===true);
+  // Try it out: a click makes the desktop fill the page, and Escape comes back.
+  const isBig=()=>js(`document.querySelector('#mine').clientWidth>=innerWidth-20`),inFrame=()=>js(`document.activeElement===Lib.frame`);
+  ok('the preview is not hidden by its button',await js(`getComputedStyle(document.querySelector('#tryit')).backgroundColor`)==='rgba(0, 0, 0, 0)');ok('the Esc label can be read',await js(`getComputedStyle(document.querySelector('#done kbd')).backgroundColor`)==='rgba(0, 0, 0, 0)');
+  await click('#tryit');await sleep(700);ok('a click on your desktop opens it at full size, ready for the keyboard',await isBig()&&await inFrame()&&!await js(`Lib.frame.inert`));await pic('try');
+  const mood=await js('me.mode');await key('d','KeyD',68);ok('its shortcuts work, and the library follows',await until(`me.mode!=='${mood}'`,3000));
+  await key(' ','Space',32);await sleep(500);await key('Escape','Escape',27);await sleep(300);ok('Escape closes the search first',await isBig()===true);
+  await key('Escape','Escape',27);await sleep(400);ok('and then comes back to the library',await isBig()===false&&await js(`document.activeElement.id==='tryit'&&Lib.frame.inert`)===true);
+  await click('#arrange');await sleep(500);await key('Escape','Escape',27);await sleep(400);ok('Escape leaves Arrange too',await isBig()===false);
   await js(`location.hash='locks'`);await sleep(400);await js(`[...document.querySelectorAll('.part')].find(t=>t.item.n==='Flip clock').querySelector('.use').click()`);await sleep(1100);await pic('locked');
   await open('/setup.html?id=mist');await until(`document.querySelector('#desk').className.includes('ready')`);await js(`document.querySelector('#base').click()`);await until(`typeof me==='object'&&document.documentElement.dataset.ready`);ok('a setup can be taken into the library',await js('me.wall')==='w13');
   }

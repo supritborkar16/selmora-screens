@@ -137,14 +137,19 @@ addEventListener('hashchange',()=>{Lib.words='';one('#q').value='';Lib.tag='';go
   one('#rail').innerHTML=`<a href="#">Everything</a>`+Object.keys(CAT).map(k=>`<a href="#${k}"><span>${CAT[k].n}</span><small>${count(k)}</small></a>`).join('');
   const D0=one('#mine'),wide=matchMedia('(min-width:1100px)');
   const fitF=()=>{const F=Lib.frame;if(!F)return;const big=D0.classList.contains('big'),ww=D0.clientWidth;F.style.width=big?ww+'px':'1600px';F.style.height=big?D0.clientHeight+'px':'900px';F.style.transform=big?'none':`scale(${ww/1600})`};
-  const start=()=>{if(Lib.frame||!wide.matches)return;const F=Lib.frame=document.createElement('iframe');F.title='Your desktop';F.setAttribute('sandbox','allow-scripts allow-downloads');F.src='try.html#'+encodeURIComponent(JSON.stringify({s:me}));D0.prepend(F);fitF()};
+  const start=()=>{if(Lib.frame||!wide.matches)return;const F=Lib.frame=document.createElement('iframe');F.title='Your desktop';F.setAttribute('sandbox','allow-scripts allow-downloads');F.inert=!D0.classList.contains('big');F.src='try.html#'+encodeURIComponent(JSON.stringify({s:me}));D0.prepend(F);fitF()};
   new ResizeObserver(fitF).observe(D0);wide.onchange=start;
   addEventListener('message',e=>{if(!Lib.frame||e.source!==Lib.frame.contentWindow||!e.data?.selmora)return;const m=e.data;if(m.is==='ready'){D0.classList.add('ready');if(Lib.seq||!same(share(me),me))Lib.frame.contentWindow.postMessage({selmora:1,state:me,seq:++Lib.seq},'*')}
+    if(m.is==='esc'&&(!m.open.length||mode==='edit'&&m.open.join()==='edit'))leave();
     if(m.is==='look'&&(m.seq||0)>=Lib.seq&&JSON.stringify(m.s)!==JSON.stringify(share(me)))commit(m.s,null,{send:false})});
   one('#undo').onclick=()=>{const h=Lib.hist.pop();if(h){lastKey='';become(h)}};
   one('#lucky').onclick=()=>lucky();one('#fresh').onclick=()=>{commit(CAT.setups.list[0].setup.s);say('Back to the start. Undo brings yours back.')};
-  const arrange=v=>{D0.classList.toggle('big',v);document.documentElement.classList.toggle('arranging',v);fitF();Lib.frame?.contentWindow.postMessage({selmora:1,edit:v},'*');if(v){Lib.frame?.focus();say('Drag anything. Pull the corner of a widget to resize it.')}else one('#arrange').focus()};
-  one('#arrange').onclick=()=>arrange(true);one('#done').onclick=()=>arrange(false);
+  // Your desktop over the whole page: 'play' to use it, 'edit' to move its parts. What you change there is kept, and Undo brings it back.
+  let mode='';const seat=()=>{for(const g of['bottom','right'])D0.style.setProperty('--'+g,me.bars[g].flat().length?me.barSize+'px':'0px')};on('set',seat);seat();
+  const big=v=>{mode=v;D0.classList.toggle('big',!!v);document.documentElement.classList.toggle('arranging',!!v);fitF();if(Lib.frame){Lib.frame.inert=!v;Lib.frame.contentWindow.postMessage({selmora:1,edit:v==='edit'},'*');if(v)Lib.frame.focus()}};
+  const leave=()=>{if(!mode)return;const b=mode==='edit'?'#arrange':'#tryit';big('');one(b).focus({preventScroll:true})};
+  one('#tryit').onclick=()=>big('play');one('#arrange').onclick=()=>{big('edit');say('Drag anything. Pull the corner of a widget to resize it.')};one('#done').onclick=leave;
+  addEventListener('keydown',e=>{if(e.key==='Escape')leave()});
   const code=()=>pack(me,{name:'My setup'});
   for(const b of all('.copy'))b.onclick=async()=>{const c=await code();try{await navigator.clipboard.writeText(c);say('Copied. In Selmora, paste it in Settings, Layouts.')}catch{say('Your browser blocked copying. Use Download instead.')}};
   one('#down').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await code()],{type:'text/plain'}));a.download='my-setup.selmora';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
