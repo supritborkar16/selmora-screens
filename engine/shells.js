@@ -1,4 +1,4 @@
-// Parts after three other desktops: Serpantinum (github.com/ilyamiro/serpantinum), eDEX-UI (github.com/GitSquared/edex-ui) and end-4's dots-hyprland (github.com/end-4/dots-hyprland).
+// Parts after four other desktops: Serpantinum (github.com/ilyamiro/serpantinum), eDEX-UI (github.com/GitSquared/edex-ui), end-4's dots-hyprland (github.com/end-4/dots-hyprland) and ViegPhunt's Dotfiles (github.com/ViegPhunt/Dotfiles).
 // Written from scratch: only the look is shared, not the code. Loaded after more.js.
 'use strict';
 {
@@ -16,6 +16,7 @@ const SWITCH={
  morph(e){const F=['circle','diamond','square','gem','trefoil'],T=['clover','cookie','leaf','flower','square'];follow(five(e,'morph',()=>'<b></b>'),(b,i)=>b.firstChild.style.clipPath=shape(i===cur?'burst':(desks[i].w.length?T:F)[i]))},
  trace:e=>follow(five(e,'trace',()=>'<b></b>',slider)),
  bars:e=>follow(five(e,'bars',()=>'<b></b>')),
+ box:e=>follow(five(e,'box',i=>`<b>${i+1}</b>`,slider)),
  pac:e=>follow(five(e,'pac',()=>'<svg viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10l-2.700-2.400-2.600 2.400-2.700-2.400L9.300 21l-2.600-2.400z"/><circle class="ey" cx="9" cy="11" r="2.300"/><circle class="ey" cx="15" cy="11" r="2.300"/><circle class="pu" cx="9.700" cy="11" r="1"/><circle class="pu" cx="15.700" cy="11" r="1"/></svg><b></b>')),
  tabs:e=>e.vert?SWITCH.linked(e):follow(five(e,'tabs',()=>'<b class="ell"></b>'),(b,i)=>b.firstChild.textContent=topApp(i)?.n||(i===cur?'Desktop '+(i+1):'Empty')),
 };
@@ -59,12 +60,19 @@ Object.assign(FACES,{
  stretch(e){e.innerHTML='<svg class="stretch" viewBox="0 0 100 100" preserveAspectRatio="none"><text x="50" y="48" textLength="96" lengthAdjust="spacingAndGlyphs"></text><text x="50" y="98" textLength="96" lengthAdjust="spacingAndGlyphs"></text></svg>';const[a,b]=e.querySelectorAll('text');every(e,()=>{[a.textContent,b.textContent]=hm()})},
  secs(e){e.innerHTML='<div class="secc"><b></b></div>';const b=e.querySelector('b');every(e,()=>b.innerHTML=hm().join('<i>:</i>'))},
 });
-WG.clock.vs.push('hands','lumen','stretch','secs');
+// Numbers made of blocks, as a terminal clock draws them. Each digit is five rows of three.
+const TTY=['75557','26227','71747','71717','55711','74717','74757','71111','75757','75717'];
+FACES.tty=e=>{e.innerHTML='<svg class="tty" viewBox="0 0 17 5" shape-rendering="crispEdges"><path/></svg>';const p=e.querySelector('path');every(e,()=>{const[h,m]=hm();let d='M8 1h1v1h-1zM8 3h1v1h-1z';[[h[0],0],[h[1],4],[m[0],10],[m[1],14]].forEach(([c,x])=>[...TTY[c]].forEach((r,y)=>{for(let i=0;i<3;i++)if(+r&(4>>i))d+=`M${x+i} ${y}h1v1h-1z`}));p.setAttribute('d',d)})};
+WG.clock.vs.push('hands','lumen','stretch','secs','tty');
 
 // ---------- Widgets
 const top=(a,b='')=>`<div class="ph"><b>${a}</b><span>${b}</span></div>`,pair=(a,b)=>`<p><small>${a}</small><b>${b}</b></p>`;
 looks('music',{halo(e){e.innerHTML=`<div class="halo"><div class="hd"><canvas class="f"></canvas><div class="hr"><div data-a></div><i></i></div></div><div class="ht"><b class="ell" data-t="n"></b><p class="ell">By <span data-t="a"></span></p><p class="chp"><span class="lamp">${ic('vol')}<b data-v></b></span></p><div class="track"><i data-pos></i></div><small data-time></small><div class="row">${ctl}</div></div></div>`;music(e);const d=e.querySelector('.hr'),v=e.querySelector('[data-v]'),f=()=>d.classList.toggle('go',M.on),g=()=>v.textContent=M.vol+'%';on('music',f);on('vol',g);f();g();
  const c=e.querySelector('canvas');frame(c,t=>{const[g,x,y]=fit(c),n=72,a=spec(n/2+1,t),R0=Math.min(x,y)*.41;g.lineWidth=Math.max(2,R0*.05);g.lineCap='round';g.beginPath();for(let i=0;i<n;i++){const q=i/n*Math.PI*2-Math.PI/2,h=a[i<=n/2?i:n-i]*Math.min(x,y)*.085;g.moveTo(x/2+Math.cos(q)*R0,y/2+Math.sin(q)*R0);g.lineTo(x/2+Math.cos(q)*(R0+h),y/2+Math.sin(q)*(R0+h))}g.stroke()})}});
+// Colours that sit around the main one, as bright as it is.
+const around=(c,n,from,step)=>{const m=ink(c).match(/oklch\(([\d.]+) ([\d.]+) ([\d.]+)/);return Array.from({length:n},(_,i)=>m?`oklch(${m[1]} ${m[2]} ${(+m[3]+from+i*step+720)%360})`:ink(c))};
+looks('visual',{steps(e){e.innerHTML='<div class="in"><canvas class="f"></canvas></div>';const c=e.querySelector('canvas');let L=[],at=-1e9;
+ frame(c,t=>{if(t-at>500){at=t;L=around(c,5,200,32)}const[g,x,y]=fit(c),s=Math.max(9,Math.min(26,x/30)),n=Math.max(3,x/s|0),a=spec(n,t),q=y/L.length,o=(x-n*s)/2;L.forEach((k,j)=>{g.fillStyle=k;g.beginPath();a.forEach((h,i)=>{const H=Math.min(q,Math.max(j?0:3,h*y)-j*q);if(H>0)g.rect(o+i*s+s*.16,y-j*q-H,s*.68,H+(j?.5:0))});g.fill()})})}});
 looks('year',{weeks(e){const f=()=>{const y=new Date().getFullYear(),n=yearDay(),L=yearLen(y),s=(new Date(y,0,1).getDay()+6)%7;if(e.day===n)return;e.day=n;e.innerHTML=`<div class="in" style="gap:.6rem"><div class="row"><span class="lamp"><b>${y}</b></span><span class="lamp"><b>Week ${weekNo()}</b></span><span class="lamp"><b>${n} days so far</b></span></div><svg viewBox="0 0 530 70" style="flex:1;min-height:0;width:100%">${Array.from({length:L},(_,i)=>{const k=i+s;return`<rect x="${(k/7|0)*10+.7}" y="${k%7*10+.7}" width="8.600" height="8.600" rx="2" fill="var(${i===n-1?'--p2':i<n?'--dm':'--s3'})" ${i<n-1?'opacity=".55"':''}/>`}).join('')}</svg></div>`};every(e,f)}});
 looks('toggles',{tiles(e){const L=[['wifi','wifi','Wi-Fi'],['bt','bt','Bluetooth'],['night','moon','Night light'],['quiet','bell','Quiet'],['dark','sun','Dark'],['lock','lock','Lock']];e.innerHTML=`<div class="qt">${L.map(([k,i,n])=>`<button data-k="${k}"><i>${ic(i)}</i><span><b class="ell">${n}</b><small></small></span></button>`).join('')}</div>`;const f=()=>e.querySelectorAll('button').forEach(b=>{const k=b.dataset.k,v=k==='dark'?dark:!!Q[k];b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.querySelector('small').textContent=k==='lock'?'Now':v?'On':'Off'});f();on('set',f);on('q',f);
  e.onclick=v=>{const k=v.target.closest('[data-k]')?.dataset.k;if(!k)return;if(k==='lock')return lock(true);if(k==='dark')return set({mode:dark?'light':'dark'});Q[k]=!Q[k];if(k==='night'&&$('warm'))$('warm').style.opacity=Q.night?.17:0;emit('q')}}});
@@ -99,14 +107,21 @@ Object.assign(WG,{
      if(ch||['Enter','Escape','Tab','Backspace'].includes(c))document.body.dispatchEvent(new KeyboardEvent('keydown',{key:ch||c,code:c,bubbles:true,cancelable:true}))}}},
  shell:{n:'Terminal on the desktop',i:'term',w:24,h:15,vs:['tabs'],mk(e){const n=5,made=[];e.innerHTML=`<div class="shl"><div class="stabs" role="tablist">${Array.from({length:n},(_,i)=>`<button role="tab" data-i="${i}">${i?'Empty':'Main shell'}</button>`).join('')}</div><div class="sbody"></div></div>`;const b=[...e.querySelectorAll('.stabs button')],h=e.querySelector('.sbody');
    const go=i=>{if(!made[i]){made[i]=el('<div class="body"></div>');h.append(made[i]);APPS.term.make(made[i],{});if(i)b[i].textContent='Shell '+(i+1)}made.forEach((x,j)=>x&&(x.hidden=j!==i));b.forEach((x,j)=>x.setAttribute('aria-selected',j===i))};go(0);for(const x of b)x.onclick=()=>go(+x.dataset.i)}},
+ // Pipes that grow over the panel, turn at random, and start again when it is full.
+ pipes:{n:'Pipes',i:'motion',w:12,h:8,vs:['lines'],mk(e){e.innerHTML='<canvas class="f" style="position:absolute;inset:0"></canvas>';const c=e.firstChild,s=11,V=[[1,0],[0,1],[-1,0],[0,-1]];let P=[],n=0,at=-1e9,was='',L=[];
+   const begin=(W,H)=>{const d=Math.random()*4|0;return{k:Math.random()*6|0,d,p:[d===0?0:d===2?W:Math.random()*W|0,d===1?0:d===3?H:Math.random()*H|0]}};
+   const grow=(W,H)=>{for(let i=0;i<3;i++){let q=P.findLast(q=>q.i===i);if(!q||q.end)P.push(q={...begin(W,H),i});if(Math.random()<.16)q.d=(q.d+(Math.random()<.5?1:3))%4;const[x,y]=q.p.slice(-2),X=x+V[q.d][0],Y=y+V[q.d][1];if(X<0||Y<0||X>W||Y>H)q.end=1;else{q.p.push(X,Y);n++}}};
+   frame(c,t=>{if(t-at<60)return;const[g,x,y]=fit(c),W=x/s|0,H=y/s|0;if(was!==W+'.'+H||n>W*H*.55){was=W+'.'+H;P=[];n=0;if(still)for(let i=0;i<W*H*.15;i++)grow(W,H)}if(t-at>60){at=t;L=around(c,6,0,60);if(!still)grow(W,H)}
+    g.lineWidth=2;g.lineJoin='round';for(const q of P){g.strokeStyle=L[q.k];g.beginPath();for(let i=0;i<q.p.length;i+=2)g.lineTo(q.p[i]*s+(x-W*s)/2,q.p[i+1]*s+(y-H*s)/2);g.stroke()}})}},
  map:{n:'Desktop map',i:'win',w:14,h:5,vs:['grid'],mk(e){e.innerHTML=`<div class="dmap">${[0,1,2,3,4].map(i=>`<button data-ws="${i}" aria-label="Desktop ${i+1}"><b>${i+1}</b><span></span></button>`).join('')}</div>`;const b=[...e.querySelectorAll('button')],f=()=>b.forEach((x,i)=>{x.classList.toggle('on',i===cur);x.lastChild.innerHTML=desks[i].w.map((w,k,L)=>{const r=w.r?[w.r.x/innerWidth,w.r.y/innerHeight,w.r.w/innerWidth,w.r.h/innerHeight]:[k/L.length,0,1/L.length,1];return`<i style="left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%">${ic(w.app?.i)}</i>`}).join('')});on('ws',f);f()}},
- session:{n:'Big buttons',i:'power',w:12,h:4,vs:['row','grid'],mk(e,o){e.innerHTML=`<div class="sess s-${o.v}">${[['lock','lock','Lock'],['launch','search','Search'],['walls','img','Wallpapers'],['mode','moon','Light or dark'],['shuffle','dice','Surprise me'],['settings','gear','Settings']].slice(0,o.v==='row'?5:6).map(([a,i,n])=>`<button data-act="${a}" title="${n}" aria-label="${n}">${ic(i)}<span class="ell">${n}</span></button>`).join('')}</div>`}},
+ session:{n:'Big buttons',i:'power',w:12,h:4,vs:['row','grid','round'],mk(e,o){e.innerHTML=`<div class="sess s-${o.v}">${[['lock','lock','Lock'],['launch','search','Search'],['walls','img','Wallpapers'],['mode','moon','Light or dark'],['shuffle','dice','Surprise me'],['settings','gear','Settings']].slice(0,o.v==='grid'?6:5).map(([a,i,n])=>`<button data-act="${a}" title="${n}" aria-label="${n}">${ic(i)}<span class="ell">${n}</span></button>`).join('')}</div>`}},
 });
 for(const[t,v]of[['keydown',true],['keyup',false]])addEventListener(t,e=>emit('key',e.code,v));addEventListener('blur',()=>document.querySelectorAll('.kb .on').forEach(b=>b.classList.remove('on')));
 
 // ---------- Lock screens
 Object.assign(LK,{
  control:{n:'Control room',mk(e){e.innerHTML='<div data-g style="left:50%;top:44%;width:66cqh;height:66cqh;transform:translate(-50%,-50%)"></div><div data-f style="left:5cqw;top:9cqh;width:26cqw;height:14cqh;container-type:size"></div><div data-s style="left:5cqw;top:26cqh;width:24cqw;height:32cqh;container-type:size"></div><div data-n style="right:5cqw;top:26cqh;width:24cqw;height:32cqh;container-type:size"></div><p data-d style="right:5cqw;top:13cqh;font-size:1.8em"></p><p style="left:0;right:0;bottom:8cqh;text-align:center;letter-spacing:.2em">PRESS ANY KEY</p>';WG.globe.mk(e.querySelector('[data-g]'),{v:'plain'});FACES.secs(e.querySelector('[data-f]'));WG.panel.mk(e.querySelector('[data-s]'),{v:'facts'});WG.panel.mk(e.querySelector('[data-n]'),{v:'network'})}},
+ hush:{n:'Hush',mk(e){e.innerHTML='<p data-c style="left:0;right:0;top:24cqh;text-align:center;font:700 15em/1 var(--head)"></p><div class="hpill" aria-label="Press any key"><i></i><i></i><i></i><i></i></div>'}},
  toolbar:{n:'Toolbar',mk(e){e.innerHTML=`<div data-f style="left:50%;top:42%;width:54cqh;height:54cqh;transform:translate(-50%,-50%);container-type:size"></div><p data-d style="left:0;right:0;top:73cqh;text-align:center;font-size:1.7em"></p><div class="ltool"><span class="tb">${ic('keys')}${(navigator.language||'en').slice(0,2).toUpperCase()}</span><span class="tb mid">Press any key<i>${ic('next')}</i></span><span class="tb">${ic('bat')}<span data-b></span></span></div>`;FACES.hands(e.querySelector('[data-f]'));const b=e.querySelector('[data-b]');every(b,()=>b.textContent=D.bat+'%')}},
 });
 }
