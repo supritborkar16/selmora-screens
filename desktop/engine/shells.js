@@ -1,4 +1,4 @@
-// Parts after four other desktops: Serpantinum (github.com/ilyamiro/serpantinum), eDEX-UI (github.com/GitSquared/edex-ui), end-4's dots-hyprland (github.com/end-4/dots-hyprland) and ViegPhunt's Dotfiles (github.com/ViegPhunt/Dotfiles).
+// Parts after four other desktops: Serpantinum (github.com/ilyamiro/serpantinum), eDEX-UI (github.com/GitSquared/edex-ui), end-4's dots-hyprland, old styles included (github.com/end-4/dots-hyprland) and ViegPhunt's Dotfiles (github.com/ViegPhunt/Dotfiles).
 // Written from scratch: only the look is shared, not the code. Loaded after more.js.
 'use strict';
 {
@@ -17,6 +17,7 @@ const SWITCH={
  trace:e=>follow(five(e,'trace',()=>'<b></b>',slider)),
  bars:e=>follow(five(e,'bars',()=>'<b></b>')),
  box:e=>follow(five(e,'box',i=>`<b>${i+1}</b>`,slider)),
+ discs:e=>follow(five(e,'discs',i=>`<b>${i+1}</b>`)),
  pac:e=>follow(five(e,'pac',()=>'<svg viewBox="0 0 24 24"><path d="M4 21V11a8 8 0 0 1 16 0v10l-2.700-2.400-2.600 2.400-2.700-2.400L9.300 21l-2.600-2.400z"/><circle class="ey" cx="9" cy="11" r="2.300"/><circle class="ey" cx="15" cy="11" r="2.300"/><circle class="pu" cx="9.700" cy="11" r="1"/><circle class="pu" cx="15.700" cy="11" r="1"/></svg><b></b>')),
  tabs:e=>e.vert?SWITCH.linked(e):follow(five(e,'tabs',()=>'<b class="ell"></b>'),(b,i)=>b.firstChild.textContent=topApp(i)?.n||(i===cur?'Desktop '+(i+1):'Empty')),
 };
@@ -48,6 +49,8 @@ Object.assign(BL,{
  hues:{n:'Wallpaper colours',i:'brush',mk(e){e.classList.add('hueb');const f=()=>{const q=cache[S.wall];if(!q)return;e.innerHTML=q.sw.slice(0,4).map((_,i)=>`<button data-h="${i}" class="${S.src==='wall'&&S.pick===i?'on':''}" style="background:${palette({...S,src:'wall',pick:i},q).p}" aria-label="Colour ${i+1} from the wallpaper"></button>`).join('')};on('set',f);on('wall',f);f();e.addEventListener('click',v=>{const h=v.target.closest('[data-h]')?.dataset.h;if(h&&!document.body.classList.contains('edit'))set({src:'wall',pick:+h})})}},
  app2:{n:'Window in two lines',i:'win',mk(e){e.innerHTML=ic('win')+'<span class="duo lbl"><small class="ell"></small><b class="ell"></b></span>';const[a,b]=e.lastChild.children,f=()=>{const w=desks[cur].on;a.textContent='Desktop '+(cur+1);b.textContent=w?.app.n||'Nothing open'};on('ws',f);f()}},
  prism:{n:'Bright window name',i:'spark',mk(e){e.innerHTML=`<span class="prism"><i></i><b class="lbl ell"></b></span>`;const[i,b]=e.firstChild.children;let t='',turn=0;const f=()=>{const n=desks[cur].on?.app.n||'Desktop '+(cur+1);if(n===t)return;t=b.textContent=n;i.style.rotate=(turn+=90)+45+'deg'};on('ws',f);f()}},
+ lines:{n:'Load bars',i:'cpu',mk(e){e.innerHTML=`<span class="lines">${['cpu','grid','disk'].slice(0,e.vert?2:3).map(k=>`<span>${ic(k)}<span class="track"><i></i></span></span>`).join('')}</span>`;e.title='Processor, memory and disk (example)';const L=e.querySelectorAll('.track i');every(e,()=>[D.cpu,D.mem,D.disk].forEach((v,i)=>{if(L[i])L[i].style.transform=`scaleX(${v/100})`}));e.dataset.pop='load'}},
+ charge:{n:'Long battery',i:'bat',mk(e){e.innerHTML='<span class="chg"><b></b><span class="track lbl"><i></i></span></span>';const b=e.querySelector('b'),i=e.querySelector('i');every(e,()=>{b.textContent=D.bat;i.style.transform=`scaleX(${D.bat/100})`;e.title=D.chg?'Charging':'Battery'})}},
  find:{n:'Search box',i:'search',mk(e){e.innerHTML=ic('search')+'<span class="lbl">Search</span>';e.classList.add('findbx');e.dataset.act='launch'}},
  up:{n:'Time since start',i:'power',mk(e){every(e,()=>e.innerHTML=e.vert?ic('power'):`<span class="dm">Up</span> ${upText()}`)}},
 });
@@ -117,6 +120,27 @@ Object.assign(WG,{
  session:{n:'Big buttons',i:'power',w:12,h:4,vs:['row','grid','round'],mk(e,o){e.innerHTML=`<div class="sess s-${o.v}">${[['lock','lock','Lock'],['launch','search','Search'],['walls','img','Wallpapers'],['mode','moon','Light or dark'],['shuffle','dice','Surprise me'],['settings','gear','Settings']].slice(0,o.v==='grid'?6:5).map(([a,i,n])=>`<button data-act="${a}" title="${n}" aria-label="${n}">${ic(i)}<span class="ell">${n}</span></button>`).join('')}</div>`}},
 });
 for(const[t,v]of[['keydown',true],['keyup',false]])addEventListener(t,e=>emit('key',e.code,v));addEventListener('blur',()=>document.querySelectorAll('.kb .on').forEach(b=>b.classList.remove('on')));
+
+// ---------- After end-4's older styles
+const head=(i,t)=>`<div class="tbar">${ic(i)}<b class="ell">${t}</b></div>`;
+looks('music',{
+ // The song sits on sound bars that run along the whole widget.
+ deck(e){e.innerHTML=`<canvas class="f dkc"></canvas><div class="deck"><div class="art" data-a></div><div><b class="big ell" data-t="n"></b><p class="ell" data-t="a"></p><div class="row">${ctl}</div></div></div><span class="dkt" data-time></span>`;music(e);const c=e.querySelector('canvas');
+  frame(c,t=>{const[g,x,y]=fit(c),s=Math.max(10,Math.min(22,x/60)),n=Math.max(4,x/s|0),a=spec(n,t),o=(x-n*s)/2;g.globalAlpha=.85;g.beginPath();a.forEach((h,i)=>{const H=Math.max(3,h*y*.72);g.roundRect(o+i*s+s*.25,y-H,s*.5,H,[s*.2,s*.2,0,0])});g.fill();g.globalAlpha=1})},
+ banner(e){e.innerHTML=`<div class="art bnp" data-a></div><div class="bnr"><div class="row sb"><div><b class="big ell" data-t="n"></b><p class="ell" data-t="a"></p></div><button class="bnb" data-m="0" aria-label="Play or pause"></button></div><div class="row"><button data-m="-1" aria-label="Previous">${ic('prev')}</button><div class="track"><i data-pos></i></div><button data-m="1" aria-label="Next">${ic('next')}</button></div></div>`;music(e)}});
+looks('calendar',{todo(e,o){e.innerHTML='<div class="plan"><div></div><div><b>To do</b><div></div></div></div>';WG.calendar.mk(e.querySelector('.plan>div'),{...o,v:'month'});tasks(e.querySelector('.plan>div+div>div'))}});
+looks('stopwatch',{split(e){let t=0,at=0;e.innerHTML='<div class="in split"><p class="big"><span>00</span><i>:</i><span>00</span><i>:</i><b>00</b><small>.0</small></p><div class="row"><button class="btn q">Start</button><button class="btn q">Reset</button></div></div>';const[h,m]=e.querySelectorAll('p span'),s=e.querySelector('b'),d=e.querySelector('small'),[a,b]=e.querySelectorAll('button');
+ const f=()=>{const n=t+(at?performance.now()-at:0),q=n/1000|0;h.textContent=p2(q/3600|0);m.textContent=p2((q/60|0)%60);s.textContent=p2(q%60);d.textContent='.'+(n/100%10|0)};
+ a.onclick=()=>{if(at){t+=performance.now()-at;at=0}else{at=performance.now();const go=()=>{if(!at||!e.isConnected)return;f();setTimeout(()=>requestAnimationFrame(go),60)};go()}a.textContent=at?'Pause':'Start';f()};b.onclick=()=>{t=0;if(at)at=performance.now();f()}}});
+looks('load',{perf(e){let k='cpu';const N={cpu:'CPU',mem:'Memory',disk:'Disk'};e.innerHTML=`<div class="tpan">${head('win','Performance')}<div class="perf"><div>${Object.keys(N).map(x=>`<button data-k="${x}"></button>`).join('')}</div><div><b class="big"></b><small>Example</small><canvas></canvas><small>50 seconds</small></div></div></div>`;
+ const B2=[...e.querySelectorAll('[data-k]')],b=e.querySelector('.big'),c=e.querySelector('canvas'),draw=()=>{const[g,x,y]=fit(c),a=k==='cpu'?D.h:k==='mem'?D.m:D.h.map(()=>D.disk);g.lineWidth=2;g.lineJoin='round';g.beginPath();a.forEach((v,i)=>g.lineTo(i/(a.length-1)*x,y-3-(y-6)*v/100));g.stroke()};
+ const f=()=>{for(const x of B2){x.textContent=`${N[x.dataset.k]} ${Math.round(D[x.dataset.k])}%`;x.setAttribute('aria-pressed',x.dataset.k===k)}b.textContent=Math.round(D[k])+'%';if(c.clientWidth)draw()};every(e,f);requestAnimationFrame(f);e.onclick=v=>{const x=v.target.closest('[data-k]');if(x){k=x.dataset.k;f()}}}});
+looks('sliders',{panel(e){e.innerHTML=`<div class="tpan">${head('vol','Sound and light')}<div class="tin">${vols()}</div></div>`;slid(e)}});
+looks('apps',{start(e){e.innerHTML=`<div class="strt"><button class="sfind" data-act="launch">${ic('search')}<span>Type to search</span></button><b>Pinned</b><div>${Object.keys(APPS).filter(k=>k!=='empty').slice(0,12).map(k=>`<button data-app="${k}">${appIcon(k)}<span class="ell">${APPS[k].n}</span></button>`).join('')}</div><footer><span class="ell"></span><button data-act="lock" aria-label="Lock">${ic('power')}</button></footer></div>`;const n=e.querySelector('footer span'),f=()=>n.textContent=S.name||'You';f();on('set',f)}});
+looks('session',{strip(e){e.innerHTML=`<div class="gstrip">${[['launch','search','Search'],['walls','img','Wallpapers'],['mode','moon','Light or dark'],['settings','gear','Settings']].map(([a,i,n])=>`<button data-act="${a}" title="${n}" aria-label="${n}">${ic(i)}</button>`).join('')}<b class="big"></b></div>`;const b=e.querySelector('b');every(e,()=>b.textContent=time())}});
+// Old sayings, one for each day. Click for another.
+const SAID=['Well begun is half done.','Still waters run deep.','Many hands make light work.','Fall seven times, stand up eight.','A stitch in time saves nine.','Slow and steady wins the race.','Little strokes fell great oaks.','Measure twice, cut once.','Every cloud has a silver lining.','Practice makes perfect.'];
+WG.quote={n:'Old saying',i:'note',w:11,h:5,vs:['card','big'],mk(e,o){let i=yearDay()%SAID.length;e.innerHTML=`<button class="said q-${o.v}" aria-label="Another saying"><span class="row"><b>Saying</b><small></small></span><p></p></button>`;const b=e.firstChild,p=e.querySelector('p'),s=e.querySelector('small'),f=()=>{p.textContent=SAID[i];s.textContent=i+1+'/'+SAID.length};f();b.onclick=()=>{i=(i+1)%SAID.length;f()}}};
 
 // ---------- Lock screens
 Object.assign(LK,{

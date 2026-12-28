@@ -14,6 +14,10 @@
  "impulse":{"about":"A bar that hugs the screen, with switches and sliders always open.","tags":["colourful"]},
  "leafrail":{"about":"Everything on one side, with a cookie clock and a keyboard on the screen.","tags":["colourful"]},
  "waffle":{"about":"A familiar taskbar: search, a centred dock and the time over the date.","tags":["minimal"]},
+ "stripes":{"about":"A bar with slanted stripes, and a player across the whole bottom.","tags":["colourful"]},
+ "lantern":{"about":"Three tabs hanging from the top, and a tall column with a song, a picture and a saying.","tags":["colourful"]},
+ "rainroom":{"about":"Lilac over a wet city: switches, a calendar beside your tasks, and a long stopwatch.","tags":["colourful"]},
+ "overlay":{"about":"Titled panels over the picture, with a tool strip on top and an open start menu.","tags":["minimal"]},
  "mocha":{"about":"One thin line of pastel text on top, a terminal, and a panel of switches.","tags":["colourful"]},
  "greysea":{"about":"Pipes, stepped sound and a clock made of blocks over a calm sea.","tags":["minimal"]}
 }

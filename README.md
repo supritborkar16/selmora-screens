@@ -12,11 +12,11 @@ A library of bars, widgets, colours and whole setups for [Selmora OS](https://gi
 
 <a href="https://supritborkar16.github.io/selmora-screens/"><img src="docs/home.webp" alt="The library: setups and bars in the middle, your own desktop on the right" width="100%"></a>
 
-[Setups](#25-setups-to-start-from) · [Parts](#422-parts-all-live) · [What works](#what-works-today) · [Run it](#run-it) · [How it works](#how-it-works)
+[Setups](#29-setups-to-start-from) · [Parts](#445-parts-all-live) · [What works](#what-works-today) · [Run it](#run-it) · [How it works](#how-it-works)
 
 </div>
 
-## 25 setups to start from
+## 29 setups to start from
 
 Each one is a real desktop running in the page, not a picture. Click it and press <kbd>Space</kbd> to search, <kbd>E</kbd> to edit, or <kbd>1</kbd> to <kbd>5</kbd> to switch desktops.
 
@@ -66,7 +66,7 @@ Their look comes from [unix.s's Material 3 video](https://www.youtube.com/watch?
 
 ### Setups after other desktops
 
-Ten more, each with its own kind of taskbar. **Surprise me** mixes the parts of all of them into a new desktop.
+Fourteen more, after desktops that other people made. **Surprise me** mixes the parts of all of them into a new desktop.
 
 <table>
 <tr>
@@ -86,24 +86,32 @@ Ten more, each with its own kind of taskbar. **Surprise me** mixes the parts of 
 <td><img src="docs/waffle.webp" alt="Waffle setup"><br><b>Waffle</b>: a familiar taskbar with a centred dock</td>
 </tr>
 <tr>
+<td><img src="docs/stripes.webp" alt="Striped deck setup"><br><b>Striped deck</b>: a bar with slanted stripes, and a player across the bottom</td>
+<td><img src="docs/lantern.webp" alt="Lantern setup"><br><b>Lantern</b>: three tabs hanging from the top, and a tall column of cards</td>
+</tr>
+<tr>
+<td><img src="docs/rainroom.webp" alt="Rain room setup"><br><b>Rain room</b>: switches, a calendar beside your tasks, and a long stopwatch</td>
+<td><img src="docs/overlay.webp" alt="Overlay setup"><br><b>Overlay</b>: titled panels, a tool strip and an open start menu</td>
+</tr>
+<tr>
 <td><img src="docs/mocha.webp" alt="Mocha setup"><br><b>Mocha</b>: one thin line of pastel text, a terminal and a panel of switches</td>
 <td><img src="docs/greysea.webp" alt="Grey sea setup"><br><b>Grey sea</b>: pipes, stepped sound and a clock made of blocks</td>
 </tr>
 </table>
 
-Night road, Half bar and Picture frame are after [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro. Control room and Orange grid are after [eDEX-UI](https://github.com/GitSquared/edex-ui) by GitSquared. Impulse, Leaf rail and Waffle are after [dots-hyprland](https://github.com/end-4/dots-hyprland) by end-4. Mocha and Grey sea are after [Dotfiles](https://github.com/ViegPhunt/Dotfiles) and [Arch-Hyprland](https://github.com/ViegPhunt/Arch-Hyprland) by ViegPhunt. Only the look is shared. The code here was written from scratch.
+Night road, Half bar and Picture frame are after [Serpantinum](https://github.com/ilyamiro/serpantinum) by ilyamiro. Control room and Orange grid are after [eDEX-UI](https://github.com/GitSquared/edex-ui) by GitSquared. Impulse, Leaf rail and Waffle are after [dots-hyprland](https://github.com/end-4/dots-hyprland) by end-4, and so are Striped deck, Lantern, Rain room and Overlay, which follow its older styles Hybrid, NovelKnock, m3ww and Windoes. Mocha and Grey sea are after [Dotfiles](https://github.com/ViegPhunt/Dotfiles) and [Arch-Hyprland](https://github.com/ViegPhunt/Arch-Hyprland) by ViegPhunt. Only the look is shared. The code here was written from scratch.
 
-## 422 parts, all live
+## 445 parts, all live
 
 Press **Use** on any part and your desktop on the right changes at once. The page takes its colours from your desktop too, and so does the logo.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/bars.webp" alt="The bar maker"><br><b>95 bars and blocks</b>, or make your own by dragging. Docks can be bigger, and their icons grow without touching</td>
-<td width="50%"><img src="docs/widgets.webp" alt="Widgets"><br><b>113 widgets</b> that work: clocks, music, system, notes</td>
+<td width="50%"><img src="docs/bars.webp" alt="The bar maker"><br><b>100 bars and blocks</b>, or make your own by dragging. Docks can be bigger, and their icons grow without touching</td>
+<td width="50%"><img src="docs/widgets.webp" alt="Widgets"><br><b>123 widgets</b> that work: clocks, music, system, notes</td>
 </tr>
 <tr>
-<td><img src="docs/colours.webp" alt="Colours"><br><b>34 colour sets</b>, from one colour or from your wallpaper</td>
+<td><img src="docs/colours.webp" alt="Colours"><br><b>37 colour sets</b>, from one colour or from your wallpaper</td>
 <td><img src="docs/locks.webp" alt="Lock screens"><br><b>12 lock screens</b></td>
 </tr>
 </table>
